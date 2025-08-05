@@ -1,0 +1,36 @@
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { MongooseModule, getConnectionToken } from '@nestjs/mongoose';
+import { Connection } from 'mongoose';
+import AutoIncrementFactory from 'mongoose-sequence';
+import { Dish, DishSchema } from './dish/dish.entity';
+import { DishResolver } from './dish/dish.resolver';
+
+@Module({
+  imports: [
+    MongooseModule.forFeatureAsync([
+      {
+        name: Dish.name,
+        useFactory: async (connection: Connection) => {
+          const schema = DishSchema;
+          const AutoIncrement = AutoIncrementFactory(connection);
+          schema.plugin(AutoIncrement, { inc_field: 'dishId' });
+          return schema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
+    ]),
+    MongooseModule.forFeature([
+      {
+        name: Dish.name,
+        schema: DishSchema,
+      },
+    ]),
+  ],
+  providers: [
+    ConfigService,
+    DishResolver, // DishService, DishActions,
+  ],
+})
+
+export class ZestyModule {}
