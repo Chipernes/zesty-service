@@ -5,6 +5,10 @@ import { Connection } from 'mongoose';
 import AutoIncrementFactory from 'mongoose-sequence';
 import { Dish, DishSchema } from './dish/dish.entity';
 import { DishResolver } from './dish/dish.resolver';
+import { MenuActions } from './menu/menu.actions';
+import { Menu, MenuSchema } from './menu/menu.entity';
+import { MenuResolver } from './menu/menu.resolver';
+import { MenuService } from './menu/menu.service';
 
 @Module({
   imports: [
@@ -19,17 +23,29 @@ import { DishResolver } from './dish/dish.resolver';
         },
         inject: [getConnectionToken('Database')],
       },
+      {
+        name: Menu.name,
+        useFactory: async () => {
+          return MenuSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
     ]),
     MongooseModule.forFeature([
       {
         name: Dish.name,
         schema: DishSchema,
       },
+      {
+        name: Menu.name,
+        schema: MenuSchema,
+      },
     ]),
   ],
   providers: [
     ConfigService,
     DishResolver, // DishService, DishActions,
+    MenuResolver, MenuService, MenuActions,
   ],
 })
 
