@@ -29,7 +29,7 @@ export class MenuActions {
       throw new InternalServerErrorException(
         {
           code: 500,
-          message: 'Unable to create the menu',
+          message: 'Unable to create the menu record',
           name: 'saveNewMenuToDb',
           originalError: error,
           params: createMenuInput,
@@ -44,11 +44,11 @@ export class MenuActions {
       .find()
       .exec();
 
-    if (!menus) {
+    if (!menus || menus.length === 0) {
       throw new NotFoundException(
         {
           code: 204,
-          message: 'Unable to find any menu',
+          message: 'Unable to find any menu records',
           name: 'findAllMenus',
         },
         'findAllMenus',

@@ -9,6 +9,10 @@ import { MenuActions } from './menu/menu.actions';
 import { Menu, MenuSchema } from './menu/menu.entity';
 import { MenuResolver } from './menu/menu.resolver';
 import { MenuService } from './menu/menu.service';
+import { StaffActions } from './staff/staff.actions';
+import { Staff, StaffSchema } from './staff/staff.entity';
+import { StaffResolver } from './staff/staff.resolver';
+import { StaffService } from './staff/staff.service';
 
 @Module({
   imports: [
@@ -30,6 +34,13 @@ import { MenuService } from './menu/menu.service';
         },
         inject: [getConnectionToken('Database')],
       },
+      {
+        name: Staff.name,
+        useFactory: async () => {
+          return StaffSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
     ]),
     MongooseModule.forFeature([
       {
@@ -40,12 +51,17 @@ import { MenuService } from './menu/menu.service';
         name: Menu.name,
         schema: MenuSchema,
       },
+      {
+        name: Staff.name,
+        schema: StaffSchema,
+      },
     ]),
   ],
   providers: [
     ConfigService,
     DishResolver, // DishService, DishActions,
     MenuResolver, MenuService, MenuActions,
+    StaffResolver, StaffService, StaffActions,
   ],
 })
 
