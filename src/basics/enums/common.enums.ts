@@ -29,3 +29,25 @@ export enum StaffStatus {
 registerEnumType(StaffStatus, {
   name: 'StaffStatus',
 });
+
+export enum TableSection {
+  MAIN_HALL = 'Main Hall',
+  TERRACE = 'Terrace',
+  VIP = 'VIP',
+  BAR = 'Bar',
+}
+
+registerEnumType(TableSection, {
+  name: 'TableSection',
+});
+
+export enum TableStatus {
+  AVAILABLE = 'Available',
+  RESERVED = 'Reserved',
+  OCCUPIED = 'Occupied',
+  OUT_OF_SERVICE = 'Out of Service',
+}
+
+registerEnumType(TableStatus, {
+  name: 'TableStatus',
+});
