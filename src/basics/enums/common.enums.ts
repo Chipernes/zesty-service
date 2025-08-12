@@ -51,3 +51,24 @@ export enum TableStatus {
 registerEnumType(TableStatus, {
   name: 'TableStatus',
 });
+
+export enum ReceiptPaymentMethod {
+  CASH = 'Cash',
+  CARD = 'Card',
+  ONLINE = 'Online',
+}
+
+registerEnumType(ReceiptPaymentMethod, {
+  name: 'ReceiptPaymentMethod',
+});
+
+export enum ReceiptStatus {
+  PAID = 'Paid',
+  UNPAID = 'Unpaid',
+  CANCELLED = 'Cancelled',
+  REFUNDED = 'Refunded',
+}
+
+registerEnumType(ReceiptStatus, {
+  name: 'ReceiptStatus',
+});

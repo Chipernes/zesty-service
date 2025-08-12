@@ -9,10 +9,18 @@ import { MenuActions } from './menu/menu.actions';
 import { Menu, MenuSchema } from './menu/menu.entity';
 import { MenuResolver } from './menu/menu.resolver';
 import { MenuService } from './menu/menu.service';
+import { ReceiptActions } from './receipt/receipt.actions';
+import { Receipt, ReceiptSchema } from './receipt/receipt.entity';
+import { ReceiptResolver } from './receipt/receipt.resolver';
+import { ReceiptService } from './receipt/receipt.service';
 import { StaffActions } from './staff/staff.actions';
 import { Staff, StaffSchema } from './staff/staff.entity';
 import { StaffResolver } from './staff/staff.resolver';
 import { StaffService } from './staff/staff.service';
+import { TableActions } from './table/table.actions';
+import { Table, TableSchema } from './table/table.entity';
+import { TableResolver } from './table/table.resolver';
+import { TableService } from './table/table.service';
 
 @Module({
   imports: [
@@ -41,6 +49,20 @@ import { StaffService } from './staff/staff.service';
         },
         inject: [getConnectionToken('Database')],
       },
+      {
+        name: Table.name,
+        useFactory: async () => {
+          return TableSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
+      {
+        name: Receipt.name,
+        useFactory: async () => {
+          return ReceiptSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
     ]),
     MongooseModule.forFeature([
       {
@@ -55,6 +77,14 @@ import { StaffService } from './staff/staff.service';
         name: Staff.name,
         schema: StaffSchema,
       },
+      {
+        name: Table.name,
+        schema: TableSchema,
+      },
+      {
+        name: Receipt.name,
+        schema: ReceiptSchema,
+      },
     ]),
   ],
   providers: [
@@ -62,6 +92,8 @@ import { StaffService } from './staff/staff.service';
     DishResolver, // DishService, DishActions,
     MenuResolver, MenuService, MenuActions,
     StaffResolver, StaffService, StaffActions,
+    TableResolver, TableService, TableActions,
+    ReceiptResolver, ReceiptService, ReceiptActions,
   ],
 })
 
