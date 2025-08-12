@@ -7,6 +7,10 @@ import { DishActions } from './dish/dish.actions';
 import { Dish, DishSchema } from './dish/dish.entity';
 import { DishResolver } from './dish/dish.resolver';
 import { DishService } from './dish/dish.service';
+import { DishIngredientActions } from './dishIngredient/dishIngredient.actions';
+import { DishIngredient, DishIngredientSchema } from './dishIngredient/dishIngredient.entity';
+import { DishIngredientResolver } from './dishIngredient/dishIngredient.resolver';
+import { DishIngredientService } from './dishIngredient/dishIngredient.service';
 import { IngredientActions } from './ingredient/ingredient.actions';
 import { Ingredient, IngredientSchema } from './ingredient/ingredient.entity';
 import { IngredientResolver } from './ingredient/ingredient.resolver';
@@ -76,6 +80,13 @@ import { TableService } from './table/table.service';
         },
         inject: [getConnectionToken('Database')],
       },
+      {
+        name: DishIngredient.name,
+        useFactory: async () => {
+          return IngredientSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
     ]),
     MongooseModule.forFeature([
       {
@@ -102,6 +113,10 @@ import { TableService } from './table/table.service';
         name: Ingredient.name,
         schema: IngredientSchema,
       },
+      {
+        name: DishIngredient.name,
+        schema: DishIngredientSchema,
+      },
     ]),
   ],
   providers: [
@@ -112,6 +127,7 @@ import { TableService } from './table/table.service';
     TableResolver, TableService, TableActions,
     ReceiptResolver, ReceiptService, ReceiptActions,
     IngredientResolver, IngredientService, IngredientActions,
+    DishIngredientResolver, DishIngredientService, DishIngredientActions,
   ],
 })
 
