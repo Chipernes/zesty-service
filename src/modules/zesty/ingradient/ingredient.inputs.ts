@@ -1,0 +1,44 @@
+import { InputType, Field, Float, PartialType } from '@nestjs/graphql';
+import { IsString, IsEnum, IsNumber, IsBoolean, IsOptional, IsDate } from 'class-validator';
+import { IngredientUnit } from '../../../basics/enums/common.enums';
+
+@InputType()
+export class CreateIngredientInput {
+  constructor(props?: Partial<CreateIngredientInput>) {
+    Object.assign(this, props || {});
+  }
+
+  @IsString()
+  @Field(() => String)
+    title: string;
+
+  @IsEnum(IngredientUnit)
+  @Field(() => IngredientUnit)
+    unit: IngredientUnit;
+
+  @IsNumber()
+  @Field(() => Float)
+    stock: number;
+
+  @IsBoolean()
+  @Field(() => Boolean)
+    isAllergic: boolean;
+
+  @IsOptional()
+  @IsString()
+  @Field(() => String, { nullable: true })
+    photo?: string;
+
+  @IsOptional()
+  @IsDate()
+  @Field(() => Date, { nullable: true })
+    created?: Date;
+
+  @IsOptional()
+  @IsDate()
+  @Field(() => Date, { nullable: true })
+    updated?: Date;
+}
+
+@InputType()
+export class UpdateIngredientInput extends PartialType(CreateIngredientInput) {}

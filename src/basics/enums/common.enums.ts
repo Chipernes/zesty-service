@@ -72,3 +72,15 @@ export enum ReceiptStatus {
 registerEnumType(ReceiptStatus, {
   name: 'ReceiptStatus',
 });
+
+export enum IngredientUnit {
+  GRAM = 'g',
+  KILOGRAM = 'kg',
+  MILLILITER = 'ml',
+  LITER = 'l',
+  PIECE = 'pcs',
+}
+
+registerEnumType(IngredientUnit, {
+  name: 'IngredientUnit',
+});
