@@ -84,3 +84,17 @@ export enum IngredientUnit {
 registerEnumType(IngredientUnit, {
   name: 'IngredientUnit',
 });
+
+export enum DishStatus {
+  AVAILABLE = 'Available',
+  OUT_OF_STOCK = 'Out of Stock',
+  SEASONAL = 'Seasonal',
+  ARCHIVED = 'Archived',
+  COMING_SOON = 'Coming Soon',
+  SPECIAL = 'Special',
+  HIDDEN = 'Hidden',
+}
+
+registerEnumType(DishStatus, {
+  name: 'DishStatus',
+});

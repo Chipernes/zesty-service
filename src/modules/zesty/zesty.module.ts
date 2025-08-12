@@ -3,8 +3,14 @@ import { ConfigService } from '@nestjs/config';
 import { MongooseModule, getConnectionToken } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
 import AutoIncrementFactory from 'mongoose-sequence';
+import { DishActions } from './dish/dish.actions';
 import { Dish, DishSchema } from './dish/dish.entity';
 import { DishResolver } from './dish/dish.resolver';
+import { DishService } from './dish/dish.service';
+import { IngredientActions } from './ingredient/ingredient.actions';
+import { Ingredient, IngredientSchema } from './ingredient/ingredient.entity';
+import { IngredientResolver } from './ingredient/ingredient.resolver';
+import { IngredientService } from './ingredient/ingredient.service';
 import { MenuActions } from './menu/menu.actions';
 import { Menu, MenuSchema } from './menu/menu.entity';
 import { MenuResolver } from './menu/menu.resolver';
@@ -63,6 +69,13 @@ import { TableService } from './table/table.service';
         },
         inject: [getConnectionToken('Database')],
       },
+      {
+        name: Ingredient.name,
+        useFactory: async () => {
+          return IngredientSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
     ]),
     MongooseModule.forFeature([
       {
@@ -85,15 +98,20 @@ import { TableService } from './table/table.service';
         name: Receipt.name,
         schema: ReceiptSchema,
       },
+      {
+        name: Ingredient.name,
+        schema: IngredientSchema,
+      },
     ]),
   ],
   providers: [
     ConfigService,
-    DishResolver, // DishService, DishActions,
+    DishResolver, DishService, DishActions,
     MenuResolver, MenuService, MenuActions,
     StaffResolver, StaffService, StaffActions,
     TableResolver, TableService, TableActions,
     ReceiptResolver, ReceiptService, ReceiptActions,
+    IngredientResolver, IngredientService, IngredientActions,
   ],
 })
 
