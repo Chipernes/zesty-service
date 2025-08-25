@@ -19,6 +19,10 @@ import { MenuActions } from './menu/menu.actions';
 import { Menu, MenuSchema } from './menu/menu.entity';
 import { MenuResolver } from './menu/menu.resolver';
 import { MenuService } from './menu/menu.service';
+import { OrderActions } from './order/order.actions';
+import { Order, OrderSchema } from './order/order.entity';
+import { OrderResolver } from './order/order.resolver';
+import { OrderService } from './order/order.service';
 import { ReceiptActions } from './receipt/receipt.actions';
 import { Receipt, ReceiptSchema } from './receipt/receipt.entity';
 import { ReceiptResolver } from './receipt/receipt.resolver';
@@ -83,7 +87,14 @@ import { TableService } from './table/table.service';
       {
         name: DishIngredient.name,
         useFactory: async () => {
-          return IngredientSchema;
+          return DishIngredientSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
+      {
+        name: Order.name,
+        useFactory: async () => {
+          return OrderSchema;
         },
         inject: [getConnectionToken('Database')],
       },
@@ -117,6 +128,10 @@ import { TableService } from './table/table.service';
         name: DishIngredient.name,
         schema: DishIngredientSchema,
       },
+      {
+        name: Order.name,
+        schema: OrderSchema,
+      },
     ]),
   ],
   providers: [
@@ -128,6 +143,7 @@ import { TableService } from './table/table.service';
     ReceiptResolver, ReceiptService, ReceiptActions,
     IngredientResolver, IngredientService, IngredientActions,
     DishIngredientResolver, DishIngredientService, DishIngredientActions,
+    OrderResolver, OrderService, OrderActions,
   ],
 })
 

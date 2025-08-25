@@ -98,3 +98,38 @@ export enum DishStatus {
 registerEnumType(DishStatus, {
   name: 'DishStatus',
 });
+
+export enum OrderStatus {
+  OPEN = 'Open',
+  IN_PROGRESS = 'In Pprogress',
+  COMPLETED = 'Completed',
+  CANCELLED = 'Cancelled',
+}
+
+registerEnumType(OrderStatus, {
+  name: 'OrderStatus',
+});
+
+export enum OrderPaymentMethod {
+  CASH = 'Cash',
+  CARD = 'Card',
+  MIXED = 'Mixed',
+}
+
+registerEnumType(OrderPaymentMethod, {
+  name: 'OrderPaymentMethod',
+});
+
+/* export enum OrderStatus {
+  PENDING = 'PENDING',
+  CONFIRMED = 'CONFIRMED',
+  PREPARING = 'PREPARING',
+  READY = 'READY',
+  DELIVERING = 'DELIVERING',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED',
+}
+
+registerEnumType(OrderStatus, {
+  name: 'OrderStatus',
+}); */
