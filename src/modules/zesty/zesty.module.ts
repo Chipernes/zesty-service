@@ -23,6 +23,10 @@ import { OrderActions } from './order/order.actions';
 import { Order, OrderSchema } from './order/order.entity';
 import { OrderResolver } from './order/order.resolver';
 import { OrderService } from './order/order.service';
+import { OrderDishActions } from './orderDish/orderDish.actions';
+import { OrderDish, OrderDishSchema } from './orderDish/orderDish.entity';
+import { OrderDishResolver } from './orderDish/orderDish.resolver';
+import { OrderDishService } from './orderDish/orderDish.service';
 import { ReceiptActions } from './receipt/receipt.actions';
 import { Receipt, ReceiptSchema } from './receipt/receipt.entity';
 import { ReceiptResolver } from './receipt/receipt.resolver';
@@ -98,6 +102,13 @@ import { TableService } from './table/table.service';
         },
         inject: [getConnectionToken('Database')],
       },
+      {
+        name: OrderDish.name,
+        useFactory: async () => {
+          return OrderDishSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
     ]),
     MongooseModule.forFeature([
       {
@@ -132,6 +143,10 @@ import { TableService } from './table/table.service';
         name: Order.name,
         schema: OrderSchema,
       },
+      {
+        name: OrderDish.name,
+        schema: OrderDishSchema,
+      },
     ]),
   ],
   providers: [
@@ -144,6 +159,7 @@ import { TableService } from './table/table.service';
     IngredientResolver, IngredientService, IngredientActions,
     DishIngredientResolver, DishIngredientService, DishIngredientActions,
     OrderResolver, OrderService, OrderActions,
+    OrderDishResolver, OrderDishService, OrderDishActions,
   ],
 })
 

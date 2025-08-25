@@ -120,16 +120,14 @@ registerEnumType(OrderPaymentMethod, {
   name: 'OrderPaymentMethod',
 });
 
-/* export enum OrderStatus {
-  PENDING = 'PENDING',
-  CONFIRMED = 'CONFIRMED',
-  PREPARING = 'PREPARING',
-  READY = 'READY',
-  DELIVERING = 'DELIVERING',
-  COMPLETED = 'COMPLETED',
-  CANCELLED = 'CANCELLED',
+export enum OrderDishStatus {
+  PENDING = 'Pending',
+  COOKING = 'Cooking',
+  READY = 'Ready',
+  SERVED = 'Served',
+  CANCELLED = 'Cancelled',
 }
 
-registerEnumType(OrderStatus, {
-  name: 'OrderStatus',
-}); */
+registerEnumType(OrderDishStatus, {
+  name: 'OrderDishStatus',
+});

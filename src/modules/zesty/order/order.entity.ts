@@ -47,7 +47,7 @@ export class Order extends Document {
 
   @Prop(() => Date)
   @Field(() => GraphQLISODateTime)
-    closed: Date;
+    completed: Date;
 }
 
 export const OrderSchema = SchemaFactory.createForClass(Order);
