@@ -3,8 +3,42 @@ import { ConfigService } from '@nestjs/config';
 import { MongooseModule, getConnectionToken } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
 import AutoIncrementFactory from 'mongoose-sequence';
+import { DishActions } from './dish/dish.actions';
 import { Dish, DishSchema } from './dish/dish.entity';
 import { DishResolver } from './dish/dish.resolver';
+import { DishService } from './dish/dish.service';
+import { DishIngredientActions } from './dishIngredient/dishIngredient.actions';
+import { DishIngredient, DishIngredientSchema } from './dishIngredient/dishIngredient.entity';
+import { DishIngredientResolver } from './dishIngredient/dishIngredient.resolver';
+import { DishIngredientService } from './dishIngredient/dishIngredient.service';
+import { IngredientActions } from './ingredient/ingredient.actions';
+import { Ingredient, IngredientSchema } from './ingredient/ingredient.entity';
+import { IngredientResolver } from './ingredient/ingredient.resolver';
+import { IngredientService } from './ingredient/ingredient.service';
+import { MenuActions } from './menu/menu.actions';
+import { Menu, MenuSchema } from './menu/menu.entity';
+import { MenuResolver } from './menu/menu.resolver';
+import { MenuService } from './menu/menu.service';
+import { OrderActions } from './order/order.actions';
+import { Order, OrderSchema } from './order/order.entity';
+import { OrderResolver } from './order/order.resolver';
+import { OrderService } from './order/order.service';
+import { OrderDishActions } from './orderDish/orderDish.actions';
+import { OrderDish, OrderDishSchema } from './orderDish/orderDish.entity';
+import { OrderDishResolver } from './orderDish/orderDish.resolver';
+import { OrderDishService } from './orderDish/orderDish.service';
+import { ReceiptActions } from './receipt/receipt.actions';
+import { Receipt, ReceiptSchema } from './receipt/receipt.entity';
+import { ReceiptResolver } from './receipt/receipt.resolver';
+import { ReceiptService } from './receipt/receipt.service';
+import { StaffActions } from './staff/staff.actions';
+import { Staff, StaffSchema } from './staff/staff.entity';
+import { StaffResolver } from './staff/staff.resolver';
+import { StaffService } from './staff/staff.service';
+import { TableActions } from './table/table.actions';
+import { Table, TableSchema } from './table/table.entity';
+import { TableResolver } from './table/table.resolver';
+import { TableService } from './table/table.service';
 
 @Module({
   imports: [
@@ -19,17 +53,113 @@ import { DishResolver } from './dish/dish.resolver';
         },
         inject: [getConnectionToken('Database')],
       },
+      {
+        name: Menu.name,
+        useFactory: async () => {
+          return MenuSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
+      {
+        name: Staff.name,
+        useFactory: async () => {
+          return StaffSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
+      {
+        name: Table.name,
+        useFactory: async () => {
+          return TableSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
+      {
+        name: Receipt.name,
+        useFactory: async () => {
+          return ReceiptSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
+      {
+        name: Ingredient.name,
+        useFactory: async () => {
+          return IngredientSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
+      {
+        name: DishIngredient.name,
+        useFactory: async () => {
+          return DishIngredientSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
+      {
+        name: Order.name,
+        useFactory: async () => {
+          return OrderSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
+      {
+        name: OrderDish.name,
+        useFactory: async () => {
+          return OrderDishSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
     ]),
     MongooseModule.forFeature([
       {
         name: Dish.name,
         schema: DishSchema,
       },
+      {
+        name: Menu.name,
+        schema: MenuSchema,
+      },
+      {
+        name: Staff.name,
+        schema: StaffSchema,
+      },
+      {
+        name: Table.name,
+        schema: TableSchema,
+      },
+      {
+        name: Receipt.name,
+        schema: ReceiptSchema,
+      },
+      {
+        name: Ingredient.name,
+        schema: IngredientSchema,
+      },
+      {
+        name: DishIngredient.name,
+        schema: DishIngredientSchema,
+      },
+      {
+        name: Order.name,
+        schema: OrderSchema,
+      },
+      {
+        name: OrderDish.name,
+        schema: OrderDishSchema,
+      },
     ]),
   ],
   providers: [
     ConfigService,
-    DishResolver, // DishService, DishActions,
+    DishResolver, DishService, DishActions,
+    MenuResolver, MenuService, MenuActions,
+    StaffResolver, StaffService, StaffActions,
+    TableResolver, TableService, TableActions,
+    ReceiptResolver, ReceiptService, ReceiptActions,
+    IngredientResolver, IngredientService, IngredientActions,
+    DishIngredientResolver, DishIngredientService, DishIngredientActions,
+    OrderResolver, OrderService, OrderActions,
+    OrderDishResolver, OrderDishService, OrderDishActions,
   ],
 })
 
