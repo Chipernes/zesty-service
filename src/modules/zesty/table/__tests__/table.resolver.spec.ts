@@ -1,3 +1,3 @@
 describe('TableResolver', () => {
-  it('should be defined');
+  it('should be defined', () => {});
 });

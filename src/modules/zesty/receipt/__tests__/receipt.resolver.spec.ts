@@ -1,3 +1,3 @@
 describe('ReceiptResolver', () => {
-  it('should be defined');
+  it('should be defined', () => {});
 });

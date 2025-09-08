@@ -1,3 +1,3 @@
 describe('OrderDishResolver', () => {
-  it('should be defined');
+  it('should be defined', () => {});
 });

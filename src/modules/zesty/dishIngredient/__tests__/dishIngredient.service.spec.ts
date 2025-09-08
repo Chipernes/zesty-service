@@ -1,3 +1,3 @@
 describe('DishIngredientService', () => {
-  it('should be defined');
+  it('should be defined', () => {});
 });

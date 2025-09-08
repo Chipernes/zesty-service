@@ -1,3 +1,3 @@
 describe('TableService', () => {
-  it('should be defined');
+  it('should be defined', () => {});
 });

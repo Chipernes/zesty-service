@@ -1,3 +1,3 @@
 describe('StaffService', () => {
-  it('should be defined');
+  it('should be defined', () => {});
 });
