@@ -1,6 +1,11 @@
 import { UseGuards } from '@nestjs/common';
-import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { UserRole } from '../../../basics/enums/common.enums';
+import type { JwtUser } from '../../auth/auth.types';
+import { CurrentUser } from '../../auth/decorators/current-user.decorator';
+import { Roles } from '../../auth/decorators/roles.decorator';
 import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
+import { RolesGuard } from '../../auth/guards/roles/roles.guard';
 import { User } from './user.entity';
 import { CreateUserInput, UpdateUserInput } from './user.inputs';
 import { UserService } from './user.service';
@@ -50,13 +55,15 @@ export class UserResolver {
     return this.userService.findByLoginOrEmail(identifier);
   }
 
+  @Roles(UserRole.ADMINISTRATION, UserRole.ADMIN)
+  @UseGuards(RolesGuard)
   @UseGuards(GqlJwtGuard)
   @Mutation(() => User)
   updateUser(
-    @Args('id', { type: () => String }) id: string,
+    @CurrentUser() user: JwtUser,
       @Args('updateUserInput') updateUserInput: UpdateUserInput,
   ): Promise<User> {
-    return this.userService.update(id, updateUserInput);
+    return this.userService.update(user.userId, updateUserInput);
   }
 
   @Mutation(() => User)

@@ -8,7 +8,7 @@ export type AuthJwtPyLoad = {
 };
 
 export type JwtUser = {
-  userId: number;
+  userId: string;
   role: UserRole;
 };
 
