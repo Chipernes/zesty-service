@@ -3,8 +3,13 @@ import { UserRole } from '../../basics/enums/common.enums';
 
 export type AuthJwtPyLoad = {
   sub: {
-    userId: number;
+    userId: string;
   };
+};
+
+export type JwtUser = {
+  userId: number;
+  role: UserRole;
 };
 
 @ObjectType()

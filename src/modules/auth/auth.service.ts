@@ -6,7 +6,7 @@ import { User } from '../zesty/user/user.entity';
 import { CreateUserInput } from '../zesty/user/user.inputs';
 import { UserService } from '../zesty/user/user.service';
 import { SignInInput } from './auth.inputs';
-import { AuthJwtPyLoad, AuthPayload } from './auth.types';
+import { AuthJwtPyLoad, AuthPayload, JwtUser } from './auth.types';
 
 @Injectable()
 export class AuthService {
@@ -59,7 +59,7 @@ export class AuthService {
     return user;
   }
 
-  async generateToken(userId: number): Promise<{ accessToken: string }> {
+  async generateToken(userId: string): Promise<{ accessToken: string }> {
     const payLoad: AuthJwtPyLoad = {
       sub: {
         userId,
@@ -67,5 +67,14 @@ export class AuthService {
     };
     const accessToken = await this.jwtService.signAsync(payLoad);
     return { accessToken };
+  }
+
+  async validateJwtUser(userId: string): Promise<JwtUser> {
+    const user = await this.userService.findOne(userId);
+    const jwtUser: JwtUser = {
+      userId: user.id,
+      role: user.role,
+    };
+    return jwtUser;
   }
 }
