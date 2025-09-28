@@ -131,3 +131,13 @@ export enum OrderDishStatus {
 registerEnumType(OrderDishStatus, {
   name: 'OrderDishStatus',
 });
+
+export enum UserRole {
+  GUEST = 'GUEST',
+  SERVICE = 'SERVICE',
+  COOK = 'COOK',
+  ADMINISTRATION = 'ADMINISTRATION',
+  ADMIN = 'ADMIN',
+}
+
+registerEnumType(UserRole, { name: 'UserRole' });
