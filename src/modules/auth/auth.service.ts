@@ -1,14 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UserRole } from '../../basics/enums/common.enums';
 import { User } from '../zesty/user/user.entity';
 import { CreateUserInput } from '../zesty/user/user.inputs';
-import { AuthActions } from './auth.actions';
+import { UserService } from '../zesty/user/user.service';
+import { SignInInput } from './auth.inputs';
+import { AuthJwtPyLoad, AuthPayload } from './auth.types';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly actions: AuthActions,
+    private readonly userService: UserService,
+    private readonly jwtService: JwtService,
   ) {}
 
   async hashPassword(password: string): Promise<string> {
@@ -28,8 +32,40 @@ export class AuthService {
       role: UserRole.GUEST,
     };
 
-    const createdUser = await this.actions.saveNewUserToDb(newUser);
+    const createdUser = await this.userService.create(newUser);
 
     return createdUser;
+  }
+
+  async login(user: User): Promise<AuthPayload> {
+    const { accessToken } = await this.generateToken(user.id);
+
+    return {
+      userId: user.id,
+      role: user.role,
+      accessToken,
+    };
+  }
+
+  async validateLocalUser({ email, login, password }: SignInInput): Promise<User> {
+    const identifier = email || login;
+    const user = await this.userService.findByLoginOrEmail(identifier || '');
+    const isPasswordMatches = await this.comparePasswords(password, user.password);
+
+    if (!isPasswordMatches) {
+      throw new UnauthorizedException('Invalid Credentials');
+    }
+
+    return user;
+  }
+
+  async generateToken(userId: number): Promise<{ accessToken: string }> {
+    const payLoad: AuthJwtPyLoad = {
+      sub: {
+        userId,
+      },
+    };
+    const accessToken = await this.jwtService.signAsync(payLoad);
+    return { accessToken };
   }
 }

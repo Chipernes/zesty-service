@@ -39,6 +39,10 @@ import { TableActions } from './table/table.actions';
 import { Table, TableSchema } from './table/table.entity';
 import { TableResolver } from './table/table.resolver';
 import { TableService } from './table/table.service';
+import { UserActions } from './user/user.actions';
+import { User, UserSchema } from './user/user.entity';
+import { UserResolver } from './user/user.resolver';
+import { UserService } from './user/user.service';
 
 @Module({
   imports: [
@@ -109,6 +113,13 @@ import { TableService } from './table/table.service';
         },
         inject: [getConnectionToken('Database')],
       },
+      {
+        name: User.name,
+        useFactory: async () => {
+          return UserSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
     ]),
     MongooseModule.forFeature([
       {
@@ -147,6 +158,10 @@ import { TableService } from './table/table.service';
         name: OrderDish.name,
         schema: OrderDishSchema,
       },
+      {
+        name: User.name,
+        schema: UserSchema,
+      },
     ]),
   ],
   providers: [
@@ -160,7 +175,9 @@ import { TableService } from './table/table.service';
     DishIngredientResolver, DishIngredientService, DishIngredientActions,
     OrderResolver, OrderService, OrderActions,
     OrderDishResolver, OrderDishService, OrderDishActions,
+    UserResolver, UserService, UserActions,
   ],
+  exports: [UserService],
 })
 
 export class ZestyModule {}
