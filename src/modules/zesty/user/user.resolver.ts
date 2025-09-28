@@ -1,4 +1,6 @@
+import { UseGuards } from '@nestjs/common';
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
 import { User } from './user.entity';
 import { CreateUserInput, UpdateUserInput } from './user.inputs';
 import { UserService } from './user.service';
@@ -19,6 +21,7 @@ export class UserResolver {
     return this.userService.findAll();
   }
 
+  @UseGuards(GqlJwtGuard)
   @Query(() => User)
   findOneUser(
     @Args('id', { type: () => String }) id: string,
@@ -47,6 +50,7 @@ export class UserResolver {
     return this.userService.findByLoginOrEmail(identifier);
   }
 
+  @UseGuards(GqlJwtGuard)
   @Mutation(() => User)
   updateUser(
     @Args('id', { type: () => String }) id: string,
