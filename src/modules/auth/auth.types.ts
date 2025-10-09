@@ -13,7 +13,7 @@ export type JwtUser = {
 };
 
 @ObjectType()
-export class AuthPayload {
+export class AuthResponse {
   @Field(() => String)
     userId: string;
 
@@ -22,13 +22,10 @@ export class AuthPayload {
 
   @Field()
     accessToken: string;
-
-  @Field()
-    refreshToken?: string;
 }
 
 @ObjectType()
-export class RefreshPayload {
+export class RefreshResponse {
   @Field()
     accessToken: string;
 }

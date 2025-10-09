@@ -2,12 +2,13 @@ import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import getConfigVar, { isProduction } from '../../basics/config/config';
 import { UserRole } from '../../basics/enums/common.enums';
 import { User } from '../zesty/user/user.entity';
 import { CreateUserInput } from '../zesty/user/user.inputs';
 import { UserService } from '../zesty/user/user.service';
 import { SignInInput } from './auth.inputs';
-import { AuthJwtPyLoad, AuthPayload, JwtUser } from './auth.types';
+import { AuthJwtPyLoad, AuthResponse, JwtUser } from './auth.types';
 import refreshJwtConfig from './config/refresh-jwt.config';
 
 @Injectable()
@@ -41,16 +42,23 @@ export class AuthService {
     return createdUser;
   }
 
-  async login(user: User): Promise<AuthPayload> {
-    const { accessToken } = await this.generateToken(user.id);
+  async loginUser(user: User, context): Promise<AuthResponse> {
+    const { accessToken } = await this.generateAccessToken(user.id);
+
     const refreshTokenUserPayload = { sub: user.id };
     const refreshToken = this.jwtService.sign(refreshTokenUserPayload, this.refreshTokenConfig);
+
+    context.res.cookie('refreshToken', refreshToken, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: isProduction ? 'none' : 'lax',
+      path: '/',
+    });
 
     return {
       userId: user.id,
       role: user.role,
       accessToken,
-      refreshToken,
     };
   }
 
@@ -66,13 +74,14 @@ export class AuthService {
     return user;
   }
 
-  async generateToken(userId: string): Promise<{ accessToken: string }> {
+  async generateAccessToken(userId: string): Promise<{ accessToken: string }> {
     const payLoad: AuthJwtPyLoad = {
       sub: {
         userId,
       },
     };
     const accessToken = await this.jwtService.signAsync(payLoad);
+
     return { accessToken };
   }
 
@@ -82,12 +91,20 @@ export class AuthService {
       userId: user.id,
       role: user.role,
     };
+
     return jwtUser;
   }
 
-  async verifyRefreshToken(token: string): Promise<{ userId: string }> {
+  async verifyRefreshToken(context): Promise<{ userId: string }> {
+    const refreshToken = context.req.cookies?.refreshToken;
+
+    if (!refreshToken) {
+      throw new UnauthorizedException('No refresh token');
+    }
+
     try {
-      const payload = await this.jwtService.verifyAsync(token, this.refreshTokenConfig);
+      const payload = await this.jwtService.verifyAsync(refreshToken, this.refreshTokenConfig);
+
       return { userId: payload.sub };
     } catch {
       throw new UnauthorizedException('Invalid refresh token');
