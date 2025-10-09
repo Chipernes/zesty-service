@@ -22,4 +22,13 @@ export class AuthPayload {
 
   @Field()
     accessToken: string;
+
+  @Field()
+    refreshToken: string;
+}
+
+@ObjectType()
+export class RefreshPayload {
+  @Field()
+    accessToken: string;
 }

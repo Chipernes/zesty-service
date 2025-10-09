@@ -1,10 +1,11 @@
+import { UseGuards } from '@nestjs/common';
 import { Resolver, Mutation, Args } from '@nestjs/graphql';
 import { User } from '../zesty/user/user.entity';
 import { CreateUserInput } from '../zesty/user/user.inputs';
-import { SignInInput } from './auth.inputs';
+import { RefreshInput, SignInInput } from './auth.inputs';
 import { AuthService } from './auth.service';
-
-import { AuthPayload } from './auth.types';
+import { AuthPayload, RefreshPayload } from './auth.types';
+import { GqlRefreshGuard } from './guards/gql-refresh-quard/gql-refresh.guard';
 
 @Resolver(() => User)
 export class AuthResolver {
@@ -23,5 +24,13 @@ export class AuthResolver {
   ): Promise<AuthPayload> {
     const user = await this.authService.validateLocalUser(signInInput);
     return this.authService.login(user);
+  }
+
+  @UseGuards(GqlRefreshGuard)
+  @Mutation(() => RefreshPayload)
+  async refresh(
+    @Args('refreshInput') refreshInput: RefreshInput,
+  ): Promise<RefreshPayload> {
+    return this.authService.generateToken(refreshInput.userId);
   }
 }

@@ -22,3 +22,14 @@ export class SignInInput {
   @Field(() => String)
     password: string;
 }
+
+@InputType()
+export class RefreshInput {
+  constructor(props?: Partial<RefreshInput>) {
+    Object.assign(this, props || {});
+  }
+
+  @IsString()
+  @Field(() => String, { nullable: true })
+    userId: string;
+}

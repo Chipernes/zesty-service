@@ -6,7 +6,9 @@ import { User, UserSchema } from '../zesty/user/user.entity';
 import { ZestyModule } from '../zesty/zesty.module';
 import { AuthResolver } from './auth.resolver';
 import { AuthService } from './auth.service';
+import refreshJwtConfig from './config/refresh-jwt.config';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { RefreshJwtStrategy } from './strategies/refresh.strategy';
 
 @Module({
   imports: [
@@ -35,11 +37,20 @@ import { JwtStrategy } from './strategies/jwt.strategy';
         },
       }),
     }),
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: async (configService: ConfigService) => ({
+        secret: configService.get<string>('REFRESH_JWT_SECRET'),
+        expiresIn: configService.get<string>('REFRESH_JWT_EXPIRES_IN'),
+      }),
+    }),
+    ConfigModule.forFeature(refreshJwtConfig),
     ZestyModule,
   ],
   providers: [
     AuthResolver, AuthService,
-    JwtStrategy,
+    JwtStrategy, RefreshJwtStrategy,
   ],
 })
 

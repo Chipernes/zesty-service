@@ -1,4 +1,5 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import type { ConfigType } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UserRole } from '../../basics/enums/common.enums';
@@ -7,12 +8,15 @@ import { CreateUserInput } from '../zesty/user/user.inputs';
 import { UserService } from '../zesty/user/user.service';
 import { SignInInput } from './auth.inputs';
 import { AuthJwtPyLoad, AuthPayload, JwtUser } from './auth.types';
+import refreshJwtConfig from './config/refresh-jwt.config';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly userService: UserService,
     private readonly jwtService: JwtService,
+    @Inject(refreshJwtConfig.KEY)
+    private refreshTokenConfig: ConfigType<typeof refreshJwtConfig>,
   ) {}
 
   async hashPassword(password: string): Promise<string> {
@@ -39,11 +43,14 @@ export class AuthService {
 
   async login(user: User): Promise<AuthPayload> {
     const { accessToken } = await this.generateToken(user.id);
+    const refreshTokenUserPayload = { sub: user.id };
+    const refreshToken = this.jwtService.sign(refreshTokenUserPayload, this.refreshTokenConfig);
 
     return {
       userId: user.id,
       role: user.role,
       accessToken,
+      refreshToken,
     };
   }
 
