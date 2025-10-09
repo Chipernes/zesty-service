@@ -2,7 +2,7 @@ import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import getConfigVar, { isProduction } from '../../basics/config/config';
+import { isProduction } from '../../basics/config/config';
 import { UserRole } from '../../basics/enums/common.enums';
 import { User } from '../zesty/user/user.entity';
 import { CreateUserInput } from '../zesty/user/user.inputs';
