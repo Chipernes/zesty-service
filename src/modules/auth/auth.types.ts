@@ -24,7 +24,7 @@ export class AuthPayload {
     accessToken: string;
 
   @Field()
-    refreshToken: string;
+    refreshToken?: string;
 }
 
 @ObjectType()

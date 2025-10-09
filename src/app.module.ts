@@ -17,6 +17,7 @@ import { ZestyModule } from './modules/zesty/zesty.module';
       autoSchemaFile: true,
       playground: true,
       introspection: true,
+      context: ({ req, res }) => ({ req, res }),
     }),
     MongooseModule.forRootAsync({
       imports: [ConfigModule],

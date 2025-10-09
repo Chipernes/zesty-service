@@ -84,4 +84,13 @@ export class AuthService {
     };
     return jwtUser;
   }
+
+  async verifyRefreshToken(token: string): Promise<{ userId: string }> {
+    try {
+      const payload = await this.jwtService.verifyAsync(token, this.refreshTokenConfig);
+      return { userId: payload.sub };
+    } catch {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+  }
 }
