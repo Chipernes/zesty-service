@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 import { MongooseModule } from '@nestjs/mongoose';
+import { AuthModule } from './modules/auth/auth.module';
 import { ZestyModule } from './modules/zesty/zesty.module';
 
 @Module({
@@ -16,6 +17,7 @@ import { ZestyModule } from './modules/zesty/zesty.module';
       autoSchemaFile: true,
       playground: true,
       introspection: true,
+      context: ({ req, res }) => ({ req, res }),
     }),
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
@@ -28,6 +30,7 @@ import { ZestyModule } from './modules/zesty/zesty.module';
       inject: [ConfigService],
     }),
     ZestyModule,
+    AuthModule,
   ],
 })
 export class AppModule {}
