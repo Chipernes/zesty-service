@@ -35,7 +35,13 @@ export class OrderDishActions {
   }
 
   async findAllOrderDishes(): Promise<OrderDish[]> {
-    const orderDishes = await this.orderDishModel.find().exec();
+    const orderDishes = await this.orderDishModel
+      .find()
+      .populate('order', '_id title totalPrice status created')
+      .populate('dish', '_id title price category')
+      .populate('staff', '_id firstName lastName role')
+      .lean()
+      .exec();
 
     if (!orderDishes || orderDishes.length === 0) {
       throw new NotFoundException(
@@ -52,7 +58,13 @@ export class OrderDishActions {
   }
 
   async findOrderDishById(id: string): Promise<OrderDish> {
-    const orderDish = await this.orderDishModel.findOne({ _id: id }).exec();
+    const orderDish = await this.orderDishModel
+      .findOne({ _id: id })
+      .populate('order', '_id title totalPrice status created')
+      .populate('dish', '_id name price category')
+      .populate('staff', '_id name role')
+      .lean()
+      .exec();
 
     if (!orderDish) {
       throw new NotFoundException(

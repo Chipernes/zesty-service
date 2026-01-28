@@ -1,6 +1,7 @@
 import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { OrderDish } from '../orderDish/orderDish.entity';
 import { Order } from './order.entity';
 import { CreateOrderInput, UpdateOrderInput } from './order.inputs';
 
@@ -9,6 +10,8 @@ export class OrderActions {
   constructor(
     @InjectModel(Order.name)
     private readonly orderModel: Model<Order>,
+    @InjectModel(OrderDish.name)
+    private readonly orderDishModel: Model<OrderDish>,
   ) {}
 
   async saveNewOrderToDb(createOrderInput: CreateOrderInput): Promise<Order> {
@@ -37,6 +40,9 @@ export class OrderActions {
   async findAllOrders(): Promise<Order[]> {
     const orders = await this.orderModel
       .find()
+      .populate('staff', '_id firstName lastName role')
+      .populate('table', '_id number name seats status')
+      .lean()
       .exec();
 
     if (!orders || orders.length === 0) {
@@ -83,7 +89,10 @@ export class OrderActions {
           updated: new Date(),
         },
         { new: true },
-      ).exec();
+      )
+        .populate('staff', '_id firstName lastName role')
+        .populate('table', '_id number name seats status')
+        .exec();
 
       if (!updatedOrder) {
         throw new NotFoundException(
@@ -97,6 +106,21 @@ export class OrderActions {
         );
       }
 
+      const orderDishes = await this.orderDishModel
+        .find({ order: id })
+        .select('price quantity')
+        .lean()
+        .exec();
+
+      const totalPrice = orderDishes.reduce((sum, dish) => {
+        const price = Number(dish.price) || 0;
+        const quantity = Number(dish.quantity) || 1;
+        return sum + price * quantity;
+      }, 0);
+
+      updatedOrder.totalPrice = totalPrice;
+      await updatedOrder.save();
+
       return updatedOrder;
     } catch (error) {
       throw new InternalServerErrorException(
@@ -104,7 +128,7 @@ export class OrderActions {
           code: 500,
           message: `Cannot find and update the order by id: ${id}`,
           name: 'updateOrderById',
-          params: { id, updateOrderInput },
+          params: { id, updateOrderInput, error: error.message },
         },
         'updateOrderById',
       );
