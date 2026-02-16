@@ -54,8 +54,8 @@ export class OrderDish extends Document {
   @Field(() => GraphQLISODateTime)
     updated: Date;
 
-  @Prop(() => Date)
-  @Field(() => GraphQLISODateTime)
+  @Prop({ type: Date, default: null })
+  @Field(() => GraphQLISODateTime, { nullable: true })
     prepared: Date;
 }
 

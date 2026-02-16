@@ -19,8 +19,8 @@ export class Menu extends Document {
     title: string;
 
   @Prop()
-  @Field((_type) => String)
-    type: string;
+  @Field((_type) => String, { nullable: true })
+    type?: string;
 
   @Prop(() => Date)
   @Field(() => GraphQLISODateTime)

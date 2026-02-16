@@ -1,6 +1,7 @@
 import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { OrderDishStatus, TableSection } from '../../../basics/enums/common.enums';
 import { OrderDish } from './orderDish.entity';
 import { CreateOrderDishInput, UpdateOrderDishInput } from './orderDish.inputs';
 
@@ -35,7 +36,13 @@ export class OrderDishActions {
   }
 
   async findAllOrderDishes(): Promise<OrderDish[]> {
-    const orderDishes = await this.orderDishModel.find().exec();
+    const orderDishes = await this.orderDishModel
+      .find()
+      .populate('order', '_id title totalPrice status created')
+      .populate('dish', '_id title price category')
+      .populate('staff', '_id firstName lastName role')
+      .lean()
+      .exec();
 
     if (!orderDishes || orderDishes.length === 0) {
       throw new NotFoundException(
@@ -52,7 +59,13 @@ export class OrderDishActions {
   }
 
   async findOrderDishById(id: string): Promise<OrderDish> {
-    const orderDish = await this.orderDishModel.findOne({ _id: id }).exec();
+    const orderDish = await this.orderDishModel
+      .findOne({ _id: id })
+      .populate('order', '_id title totalPrice status created')
+      .populate('dish', '_id name price category')
+      .populate('staff', '_id name role')
+      .lean()
+      .exec();
 
     if (!orderDish) {
       throw new NotFoundException(
@@ -126,5 +139,142 @@ export class OrderDishActions {
     }
 
     return deletedOrderDish;
+  }
+
+  async findKitchenOrderDishes(
+    statuses: OrderDishStatus[],
+    section?: TableSection,
+  ): Promise<OrderDish[]> {
+    const effectiveStatuses = statuses && statuses.length > 0
+      ? statuses
+      : [OrderDishStatus.PENDING, OrderDishStatus.COOKING, OrderDishStatus.READY];
+
+    const orderDishes = await this.orderDishModel
+      .find({ status: { $in: effectiveStatuses } })
+      .populate({
+        path: 'order',
+        select: '_id status totalPrice created paymentMethod',
+        populate: [
+          {
+            path: 'table',
+            select: '_id name number section',
+          },
+          {
+            path: 'staff',
+            select: '_id firstName lastName position status',
+          },
+        ],
+      })
+      .populate('dish', '_id title price')
+      .populate('staff', '_id firstName lastName position status')
+      .lean()
+      .exec();
+
+    if (section) {
+      return orderDishes.filter((orderDish: any) => orderDish.order?.table?.section === section);
+    }
+
+    return orderDishes;
+  }
+
+  async updateOrderDishStatus(
+    id: string,
+    status: OrderDishStatus,
+  ): Promise<OrderDish> {
+    try {
+      const updatedOrderDish = await this.orderDishModel
+        .findOneAndUpdate(
+          { _id: id },
+          { status, updated: new Date() },
+          { new: true },
+        )
+        .exec();
+
+      if (!updatedOrderDish) {
+        throw new NotFoundException(
+          {
+            code: 204,
+            message: `Unable to find any orderDish by id: ${id}`,
+            name: 'updateOrderDishStatus',
+            params: id,
+          },
+          'updateOrderDishStatus',
+        );
+      }
+
+      return updatedOrderDish;
+    } catch (error) {
+      throw new InternalServerErrorException(
+        {
+          code: 500,
+          message: `Cannot update status for orderDish by id: ${id}`,
+          name: 'updateOrderDishStatus',
+          params: { id, status },
+          originalError: error,
+        },
+        'updateOrderDishStatus',
+      );
+    }
+  }
+
+  async bulkUpdateOrderDishesStatus(
+    ids: string[],
+    status: OrderDishStatus,
+  ): Promise<OrderDish[]> {
+    try {
+      const updatedOrderDishes = await this.orderDishModel
+        .updateMany(
+          { _id: { $in: ids } },
+          { status, updated: new Date() },
+        )
+        .exec();
+
+      if (!updatedOrderDishes.acknowledged) {
+        throw new InternalServerErrorException(
+          {
+            code: 500,
+            message: 'Unable to bulk update order dishes status',
+            name: 'bulkUpdateOrderDishesStatus',
+            params: { ids, status },
+          },
+          'bulkUpdateOrderDishesStatus',
+        );
+      }
+
+      // Return fresh entities after update
+      const orderDishes = await this.orderDishModel
+        .find({ _id: { $in: ids } })
+        .populate({
+          path: 'order',
+          select: '_id status totalPrice created paymentMethod',
+          populate: [
+            {
+              path: 'table',
+              select: '_id name number section',
+            },
+            {
+              path: 'staff',
+              select: '_id firstName lastName position status',
+            },
+          ],
+        })
+        .populate('dish', '_id title price')
+        .populate('staff', '_id firstName lastName position status')
+        .lean()
+        .exec();
+
+      return orderDishes;
+    } catch (error) {
+      throw new InternalServerErrorException(
+        {
+          code: 500,
+          message: 'Error while bulk updating order dishes status',
+          name: 'bulkUpdateOrderDishesStatus',
+          params: { ids, status },
+          originalError: error,
+        },
+        'bulkUpdateOrderDishesStatus',
+      );
+    }
   }
 }

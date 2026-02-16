@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { OrderDishStatus, TableSection } from '../../../basics/enums/common.enums';
 import { OrderDishActions } from './orderDish.actions';
 import { OrderDish } from './orderDish.entity';
 import { CreateOrderDishInput, UpdateOrderDishInput } from './orderDish.inputs';
@@ -32,5 +33,26 @@ export class OrderDishService {
   async remove(id: string): Promise<OrderDish> {
     const removedOrderDish = await this.actions.removeOrderDishById(id);
     return removedOrderDish;
+  }
+
+  async findKitchenOrderDishes(
+    statuses?: OrderDishStatus[],
+    section?: TableSection,
+  ): Promise<OrderDish[]> {
+    const effectiveStatuses = statuses && statuses.length > 0
+      ? statuses
+      : [OrderDishStatus.PENDING, OrderDishStatus.COOKING, OrderDishStatus.READY];
+
+    return this.actions.findKitchenOrderDishes(effectiveStatuses, section);
+  }
+
+  async updateStatus(id: string, status: OrderDishStatus): Promise<OrderDish> {
+    const updatedOrderDish = await this.actions.updateOrderDishStatus(id, status);
+    return updatedOrderDish;
+  }
+
+  async bulkUpdateStatus(ids: string[], status: OrderDishStatus): Promise<OrderDish[]> {
+    const updatedOrderDishes = await this.actions.bulkUpdateOrderDishesStatus(ids, status);
+    return updatedOrderDishes;
   }
 }
