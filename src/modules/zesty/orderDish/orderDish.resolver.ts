@@ -1,4 +1,5 @@
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { OrderDishStatus, TableSection } from '../../../basics/enums/common.enums';
 import { OrderDish } from './orderDish.entity';
 import { CreateOrderDishInput, UpdateOrderDishInput } from './orderDish.inputs';
 import { OrderDishService } from './orderDish.service';
@@ -39,5 +40,35 @@ export class OrderDishResolver {
     @Args('id', { type: () => String }) id: string,
   ): Promise<OrderDish> {
     return this.orderDishService.remove(id);
+  }
+
+  @Query(() => [OrderDish])
+  kitchenOrderDishes(
+    @Args('statuses', {
+      type: () => [OrderDishStatus],
+      nullable: true,
+    }) statuses?: OrderDishStatus[],
+      @Args('section', {
+        type: () => TableSection,
+        nullable: true,
+      }) section?: TableSection,
+  ): Promise<OrderDish[]> {
+    return this.orderDishService.findKitchenOrderDishes(statuses, section);
+  }
+
+  @Mutation(() => OrderDish)
+  updateOrderDishStatus(
+    @Args('id', { type: () => String }) id: string,
+      @Args('status', { type: () => OrderDishStatus }) status: OrderDishStatus,
+  ): Promise<OrderDish> {
+    return this.orderDishService.updateStatus(id, status);
+  }
+
+  @Mutation(() => [OrderDish])
+  bulkUpdateOrderDishesStatus(
+    @Args({ name: 'ids', type: () => [String] }) ids: string[],
+      @Args('status', { type: () => OrderDishStatus }) status: OrderDishStatus,
+  ): Promise<OrderDish[]> {
+    return this.orderDishService.bulkUpdateStatus(ids, status);
   }
 }

@@ -19,7 +19,8 @@ export class DishActions {
         updated: new Date(),
       });
 
-      return dish;
+      const populatedDish = await this.DishModel.findById(dish._id).populate('menu').exec();
+      return populatedDish!;
     } catch (error) {
       throw new InternalServerErrorException(
         {
@@ -37,6 +38,7 @@ export class DishActions {
   async findAllDishes(): Promise<Dish[]> {
     const dishes = await this.DishModel
       .find()
+      .populate('menu')
       .exec();
 
     if (!dishes || dishes.length === 0) {
@@ -56,7 +58,7 @@ export class DishActions {
   async findDishById(id: string): Promise<Dish> {
     const dish = await this.DishModel.findOne(
       { _id: id },
-    ).exec();
+    ).populate('menu').exec();
 
     if (!dish) {
       throw new NotFoundException(
@@ -82,7 +84,7 @@ export class DishActions {
           updated: new Date(),
         },
         { new: true },
-      ).exec();
+      ).populate('menu').exec();
 
       if (!updatedDish) {
         throw new NotFoundException(
@@ -113,7 +115,7 @@ export class DishActions {
   async removeDishById(id: string): Promise<Dish> {
     const deletedDish = await this.DishModel.findOneAndDelete(
       { _id: id },
-    ).exec();
+    ).populate('menu').exec();
 
     if (!deletedDish) {
       throw new NotFoundException(
