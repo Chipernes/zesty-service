@@ -43,6 +43,16 @@ import { UserActions } from './user/user.actions';
 import { User, UserSchema } from './user/user.entity';
 import { UserResolver } from './user/user.resolver';
 import { UserService } from './user/user.service';
+import { ExpenseActions } from './expense/expense.actions';
+import { Expense, ExpenseSchema } from './expense/expense.entity';
+import { ExpenseResolver } from './expense/expense.resolver';
+import { ExpenseService } from './expense/expense.service';
+import { SalaryPaymentActions } from './salaryPayment/salaryPayment.actions';
+import { SalaryPayment, SalaryPaymentSchema } from './salaryPayment/salaryPayment.entity';
+import { SalaryPaymentResolver } from './salaryPayment/salaryPayment.resolver';
+import { SalaryPaymentService } from './salaryPayment/salaryPayment.service';
+import { FinancialReportResolver } from './financialReport/financialReport.resolver';
+import { FinancialReportService } from './financialReport/financialReport.service';
 
 @Module({
   imports: [
@@ -120,6 +130,20 @@ import { UserService } from './user/user.service';
         },
         inject: [getConnectionToken('Database')],
       },
+      {
+        name: Expense.name,
+        useFactory: async () => {
+          return ExpenseSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
+      {
+        name: SalaryPayment.name,
+        useFactory: async () => {
+          return SalaryPaymentSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
     ]),
     MongooseModule.forFeature([
       {
@@ -162,6 +186,14 @@ import { UserService } from './user/user.service';
         name: User.name,
         schema: UserSchema,
       },
+      {
+        name: Expense.name,
+        schema: ExpenseSchema,
+      },
+      {
+        name: SalaryPayment.name,
+        schema: SalaryPaymentSchema,
+      },
     ]),
   ],
   providers: [
@@ -176,6 +208,9 @@ import { UserService } from './user/user.service';
     OrderResolver, OrderService, OrderActions,
     OrderDishResolver, OrderDishService, OrderDishActions,
     UserResolver, UserService, UserActions,
+    ExpenseResolver, ExpenseService, ExpenseActions,
+    SalaryPaymentResolver, SalaryPaymentService, SalaryPaymentActions,
+    FinancialReportResolver, FinancialReportService,
   ],
   exports: [UserService],
 })

@@ -1,0 +1,78 @@
+import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { UseGuards } from '@nestjs/common';
+import { SalaryPayment } from './salaryPayment.entity';
+import { CreateSalaryPaymentInput, UpdateSalaryPaymentInput, SalaryPaymentFilterInput } from './salaryPayment.inputs';
+import { SalaryPaymentService } from './salaryPayment.service';
+import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
+import { RolesGuard } from '../../auth/guards/roles/roles.guard';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { UserRole } from '../../../basics/enums/common.enums';
+
+@Resolver(() => SalaryPayment)
+export class SalaryPaymentResolver {
+  constructor(private readonly salaryPaymentService: SalaryPaymentService) {}
+
+  @Mutation(() => SalaryPayment)
+  @UseGuards(GqlJwtGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
+  createSalaryPayment(
+    @Args('createSalaryPaymentInput') createSalaryPaymentInput: CreateSalaryPaymentInput,
+  ): Promise<SalaryPayment> {
+    return this.salaryPaymentService.create(createSalaryPaymentInput);
+  }
+
+  @Query(() => [SalaryPayment])
+  @UseGuards(GqlJwtGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
+  findAllSalaryPayments(
+    @Args('filter', { nullable: true }) filter?: SalaryPaymentFilterInput,
+  ): Promise<SalaryPayment[]> {
+    return this.salaryPaymentService.findAll(filter);
+  }
+
+  @Query(() => SalaryPayment)
+  @UseGuards(GqlJwtGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
+  findOneSalaryPayment(
+    @Args('id', { type: () => String }) id: string,
+  ): Promise<SalaryPayment> {
+    return this.salaryPaymentService.findOne(id);
+  }
+
+  @Query(() => [SalaryPayment])
+  @UseGuards(GqlJwtGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
+  findSalaryPaymentsByStaff(
+    @Args('staffId', { type: () => String }) staffId: string,
+  ): Promise<SalaryPayment[]> {
+    return this.salaryPaymentService.findByStaff(staffId);
+  }
+
+  @Mutation(() => SalaryPayment)
+  @UseGuards(GqlJwtGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
+  updateSalaryPayment(
+    @Args('id', { type: () => String }) id: string,
+    @Args('updateSalaryPaymentInput') updateSalaryPaymentInput: UpdateSalaryPaymentInput,
+  ): Promise<SalaryPayment> {
+    return this.salaryPaymentService.update(id, updateSalaryPaymentInput);
+  }
+
+  @Mutation(() => SalaryPayment)
+  @UseGuards(GqlJwtGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
+  markSalaryPaymentAsPaid(
+    @Args('id', { type: () => String }) id: string,
+  ): Promise<SalaryPayment> {
+    return this.salaryPaymentService.markAsPaid(id);
+  }
+
+  @Mutation(() => SalaryPayment)
+  @UseGuards(GqlJwtGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
+  removeSalaryPayment(
+    @Args('id', { type: () => String }) id: string,
+  ): Promise<SalaryPayment> {
+    return this.salaryPaymentService.remove(id);
+  }
+}

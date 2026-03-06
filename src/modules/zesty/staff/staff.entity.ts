@@ -1,8 +1,8 @@
-import { ObjectType, Field, GraphQLISODateTime } from '@nestjs/graphql';
+import { ObjectType, Field, GraphQLISODateTime, Float } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ObjectId } from 'mongodb';
 import { Document } from 'mongoose';
-import { StaffGender, StaffPosition, StaffStatus } from '../../../basics/enums/common.enums';
+import { StaffGender, StaffPosition, StaffStatus, SalaryType } from '../../../basics/enums/common.enums';
 
 @Schema()
 @ObjectType('Staff')
@@ -54,6 +54,22 @@ export class Staff extends Document {
   @Prop({ enum: StaffStatus, required: true })
   @Field((_type) => StaffStatus)
     status: StaffStatus;
+
+  @Prop({ type: Number, required: false })
+  @Field(() => Float, { nullable: true })
+    baseSalary?: number;
+
+  @Prop({ enum: SalaryType, required: false })
+  @Field(() => SalaryType, { nullable: true })
+    salaryType?: SalaryType;
+
+  @Prop({ required: false })
+  @Field(() => String, { nullable: true })
+    bankAccount?: string;
+
+  @Prop({ required: false })
+  @Field(() => String, { nullable: true })
+    bankName?: string;
 
   @Prop(() => Date)
   @Field(() => GraphQLISODateTime)
