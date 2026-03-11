@@ -1,5 +1,43 @@
 import { registerEnumType } from '@nestjs/graphql';
 
+// ============ Salary & Accounting Enums ============
+
+export enum SalaryType {
+  HOURLY = 'Hourly',
+  MONTHLY = 'Monthly',
+  SHIFT_BASED = 'Shift Based',
+}
+
+registerEnumType(SalaryType, {
+  name: 'SalaryType',
+});
+
+export enum ExpenseCategory {
+  RENT = 'Rent',
+  UTILITIES = 'Utilities',
+  INGREDIENTS = 'Ingredients',
+  MARKETING = 'Marketing',
+  EQUIPMENT_MAINTENANCE = 'Equipment Maintenance',
+  SALARIES = 'Salaries',
+  OTHER = 'Other',
+}
+
+registerEnumType(ExpenseCategory, {
+  name: 'ExpenseCategory',
+});
+
+export enum PaymentStatus {
+  PENDING = 'Pending',
+  PAID = 'Paid',
+  CANCELLED = 'Cancelled',
+}
+
+registerEnumType(PaymentStatus, {
+  name: 'PaymentStatus',
+});
+
+// ============ Staff Enums ============
+
 export enum StaffGender {
   MALE = 'Male',
   FEMALE = 'Female',
