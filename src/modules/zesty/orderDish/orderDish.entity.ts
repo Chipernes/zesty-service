@@ -42,9 +42,9 @@ export class OrderDish extends Document {
   @Field(() => Number)
     price: number;
 
-  @Prop({ enum: OrderPaymentMethod, default: OrderPaymentMethod.CARD })
-  @Field((_type) => OrderPaymentMethod)
-    paymentMethod: OrderPaymentMethod;
+  @Prop({ enum: OrderPaymentMethod, default: OrderPaymentMethod.CARD, required: false })
+  @Field((_type) => OrderPaymentMethod, { nullable: true })
+    paymentMethod?: OrderPaymentMethod;
 
   @Prop(() => Date)
   @Field(() => GraphQLISODateTime)

@@ -489,8 +489,15 @@ async function seed() {
   const cooks = staffMembers.filter((s) => s.position === StaffPosition.COOK);
 
   // Generate orders for last 6 months (15-25 orders per day)
+  // Track how many active orders we create for today
+  let activeOrdersCount = 0;
+  const maxActiveOrders = randomInt(10, 14);
+
   for (let d = new Date(sixMonthsAgo); d <= now; d.setDate(d.getDate() + 1)) {
     const ordersPerDay = randomInt(15, 25);
+
+    // Check if this is today
+    const isToday = d.toDateString() === now.toDateString();
 
     for (let i = 0; i < ordersPerDay; i++) {
       const orderDate = new Date(d);
@@ -504,8 +511,8 @@ async function seed() {
       let totalPrice = 0;
       const orderId = new Types.ObjectId();
 
-      // Check if this is a recent order (today or yesterday) - these should have active kitchen statuses
-      const isRecentOrder = (now.getTime() - orderDate.getTime()) < 2 * 24 * 60 * 60 * 1000;
+      // Only today's orders can be active, and only up to maxActiveOrders
+      const shouldBeActive = isToday && activeOrdersCount < maxActiveOrders && Math.random() > 0.3;
 
       // Create order dishes
       for (const dish of selectedDishes) {
@@ -513,9 +520,9 @@ async function seed() {
         const price = dish.price * quantity;
         totalPrice += price;
 
-        // For recent orders, assign various statuses for kitchen display
+        // For active orders, assign various kitchen statuses
         let dishStatus = OrderDishStatus.SERVED;
-        if (isRecentOrder && Math.random() > 0.3) {
+        if (shouldBeActive) {
           const activeStatuses = [OrderDishStatus.PENDING, OrderDishStatus.COOKING, OrderDishStatus.READY];
           dishStatus = randomElement(activeStatuses);
         }
@@ -528,20 +535,29 @@ async function seed() {
           price: dish.price,
           status: dishStatus,
           staff: randomElement(cooks)._id,
+          paymentMethod: randomElement([OrderPaymentMethod.CARD, OrderPaymentMethod.CASH]),
           created: orderDate,
           updated: orderDate,
         });
       }
 
-      // Only complete orders if all dishes are served
-      const allDishesServed = !isRecentOrder || Math.random() > 0.7;
-      const isCompleted = allDishesServed && Math.random() > 0.05;
-      const completedDate = isCompleted ? new Date(orderDate.getTime() + randomInt(30, 90) * 60000) : null;
+      // Determine order status
+      let orderStatus: OrderStatus;
+      let completedDate: Date | null = null;
 
-      // Determine order status based on completion
-      let orderStatus = OrderStatus.COMPLETED;
-      if (!isCompleted) {
-        orderStatus = Math.random() > 0.3 ? OrderStatus.IN_PROGRESS : OrderStatus.OPEN;
+      if (shouldBeActive) {
+        // Active order (OPEN or IN_PROGRESS)
+        orderStatus = Math.random() > 0.4 ? OrderStatus.IN_PROGRESS : OrderStatus.OPEN;
+        activeOrdersCount++;
+      } else {
+        // Historical order - completed or cancelled
+        const isCancelled = Math.random() > 0.97; // 3% cancelled
+        if (isCancelled) {
+          orderStatus = OrderStatus.CANCELLED;
+        } else {
+          orderStatus = OrderStatus.COMPLETED;
+          completedDate = new Date(orderDate.getTime() + randomInt(30, 90) * 60000);
+        }
       }
 
       const order = {
@@ -559,7 +575,7 @@ async function seed() {
       orders.push(order);
 
       // Create receipt for completed orders
-      if (isCompleted && completedDate) {
+      if (orderStatus === OrderStatus.COMPLETED && completedDate) {
         receipts.push({
           _id: new Types.ObjectId(),
           orderId: orderId,
@@ -576,6 +592,9 @@ async function seed() {
       }
     }
   }
+
+  console.log(`   Active orders for today: ${activeOrdersCount}`);
+
 
   await db.collection('orders').insertMany(orders);
   console.log(`   Created ${orders.length} orders`);
