@@ -1,12 +1,12 @@
-import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
+import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { UserRole } from '../../../basics/enums/common.enums';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
+import { RolesGuard } from '../../auth/guards/roles/roles.guard';
 import { SalaryPayment } from './salaryPayment.entity';
 import { CreateSalaryPaymentInput, UpdateSalaryPaymentInput, SalaryPaymentFilterInput } from './salaryPayment.inputs';
 import { SalaryPaymentService } from './salaryPayment.service';
-import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
-import { RolesGuard } from '../../auth/guards/roles/roles.guard';
-import { Roles } from '../../auth/decorators/roles.decorator';
-import { UserRole } from '../../../basics/enums/common.enums';
 
 @Resolver(() => SalaryPayment)
 export class SalaryPaymentResolver {
@@ -53,7 +53,7 @@ export class SalaryPaymentResolver {
   @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
   updateSalaryPayment(
     @Args('id', { type: () => String }) id: string,
-    @Args('updateSalaryPaymentInput') updateSalaryPaymentInput: UpdateSalaryPaymentInput,
+      @Args('updateSalaryPaymentInput') updateSalaryPaymentInput: UpdateSalaryPaymentInput,
   ): Promise<SalaryPayment> {
     return this.salaryPaymentService.update(id, updateSalaryPaymentInput);
   }

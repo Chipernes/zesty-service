@@ -27,11 +27,11 @@ export class CreateSalaryPaymentInput {
     deductions?: number;
 
   @IsDate()
-    @Field(() => GraphQLISODateTime)
+  @Field(() => GraphQLISODateTime)
     periodStart: Date;
 
   @IsDate()
-    @Field(() => GraphQLISODateTime)
+  @Field(() => GraphQLISODateTime)
     periodEnd: Date;
 
   @IsOptional()
@@ -72,11 +72,11 @@ export class SalaryPaymentFilterInput {
 
   @IsOptional()
   @IsDate()
-    @Field(() => GraphQLISODateTime, { nullable: true })
+  @Field(() => GraphQLISODateTime, { nullable: true })
     periodFrom?: Date;
 
   @IsOptional()
   @IsDate()
-    @Field(() => GraphQLISODateTime, { nullable: true })
+  @Field(() => GraphQLISODateTime, { nullable: true })
     periodTo?: Date;
 }

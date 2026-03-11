@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Order } from '../order/order.entity';
+import { OrderStatus, PaymentStatus, ExpenseCategory } from '../../../basics/enums/common.enums';
 import { Expense } from '../expense/expense.entity';
+import { Order } from '../order/order.entity';
 import { SalaryPayment } from '../salaryPayment/salaryPayment.entity';
 import { Staff } from '../staff/staff.entity';
-import { OrderStatus, PaymentStatus, ExpenseCategory } from '../../../basics/enums/common.enums';
 import {
   ProfitLossReport,
   MonthlyFinancialSummary,
@@ -57,32 +57,34 @@ export class FinancialReportService {
       'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень',
     ];
 
-    const summaries: MonthlyFinancialSummary[] = [];
+    const months = Array.from({ length: 12 }, (_, i) => i);
 
-    for (let month = 0; month < 12; month++) {
-      const startDate = new Date(year, month, 1);
-      const endDate = new Date(year, month + 1, 0, 23, 59, 59);
+    const summaries = await Promise.all(
+      months.map(async (month) => {
+        const startDate = new Date(year, month, 1);
+        const endDate = new Date(year, month + 1, 0, 23, 59, 59);
 
-      const [revenue, expenses, salaries] = await Promise.all([
-        this.getTotalRevenue(startDate, endDate),
-        this.getTotalExpenses(startDate, endDate),
-        this.getTotalSalaries(startDate, endDate),
-      ]);
+        const [revenue, expenses, salaries] = await Promise.all([
+          this.getTotalRevenue(startDate, endDate),
+          this.getTotalExpenses(startDate, endDate),
+          this.getTotalSalaries(startDate, endDate),
+        ]);
 
-      const netProfit = revenue - expenses - salaries;
-      const profitMargin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
+        const netProfit = revenue - expenses - salaries;
+        const profitMargin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
 
-      summaries.push({
-        year,
-        month: month + 1,
-        monthName: monthNames[month],
-        totalRevenue: revenue,
-        totalExpenses: expenses,
-        totalSalaries: salaries,
-        netProfit,
-        profitMargin,
-      });
-    }
+        return {
+          year,
+          month: month + 1,
+          monthName: monthNames[month],
+          totalRevenue: revenue,
+          totalExpenses: expenses,
+          totalSalaries: salaries,
+          netProfit,
+          profitMargin,
+        };
+      }),
+    );
 
     return summaries;
   }

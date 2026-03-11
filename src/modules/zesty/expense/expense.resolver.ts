@@ -1,12 +1,12 @@
-import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
+import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { UserRole } from '../../../basics/enums/common.enums';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
+import { RolesGuard } from '../../auth/guards/roles/roles.guard';
 import { Expense } from './expense.entity';
 import { CreateExpenseInput, UpdateExpenseInput, ExpenseFilterInput } from './expense.inputs';
 import { ExpenseService } from './expense.service';
-import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
-import { RolesGuard } from '../../auth/guards/roles/roles.guard';
-import { Roles } from '../../auth/decorators/roles.decorator';
-import { UserRole } from '../../../basics/enums/common.enums';
 
 @Resolver(() => Expense)
 export class ExpenseResolver {
@@ -44,7 +44,7 @@ export class ExpenseResolver {
   @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
   updateExpense(
     @Args('id', { type: () => String }) id: string,
-    @Args('updateExpenseInput') updateExpenseInput: UpdateExpenseInput,
+      @Args('updateExpenseInput') updateExpenseInput: UpdateExpenseInput,
   ): Promise<Expense> {
     return this.expenseService.update(id, updateExpenseInput);
   }

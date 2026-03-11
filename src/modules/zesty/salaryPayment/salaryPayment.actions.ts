@@ -1,9 +1,9 @@
 import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { PaymentStatus } from '../../../basics/enums/common.enums';
 import { SalaryPayment } from './salaryPayment.entity';
 import { CreateSalaryPaymentInput, UpdateSalaryPaymentInput, SalaryPaymentFilterInput } from './salaryPayment.inputs';
-import { PaymentStatus } from '../../../basics/enums/common.enums';
 
 @Injectable()
 export class SalaryPaymentActions {
@@ -28,7 +28,7 @@ export class SalaryPaymentActions {
         updated: new Date(),
       });
 
-      return salaryPayment.populate('staff');
+      return await salaryPayment.populate('staff');
     } catch (error) {
       throw new InternalServerErrorException(
         {

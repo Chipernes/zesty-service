@@ -23,7 +23,7 @@ module.exports = {
     es2021: true,
     jest: true,
   },
-  ignorePatterns: ['.eslintrc.js', 'test/gql-cli-fix.js'],
+  ignorePatterns: ['.eslintrc.js', 'test/gql-cli-fix.js', 'src/seed.ts'],
   rules: {
     '@typescript-eslint/ban-types': ['error', {
       extendDefaults: true,

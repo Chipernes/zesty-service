@@ -1,6 +1,9 @@
-import { Resolver, Query, Args, Int } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
-import { GraphQLISODateTime } from '@nestjs/graphql';
+import { Resolver, Query, Args, Int, GraphQLISODateTime } from '@nestjs/graphql';
+import { UserRole } from '../../../basics/enums/common.enums';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
+import { RolesGuard } from '../../auth/guards/roles/roles.guard';
 import { FinancialReportService } from './financialReport.service';
 import {
   ProfitLossReport,
@@ -10,10 +13,6 @@ import {
   FinancialDashboard,
   DailyRevenueItem,
 } from './financialReport.types';
-import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
-import { RolesGuard } from '../../auth/guards/roles/roles.guard';
-import { Roles } from '../../auth/decorators/roles.decorator';
-import { UserRole } from '../../../basics/enums/common.enums';
 
 @Resolver()
 export class FinancialReportResolver {
@@ -24,7 +23,7 @@ export class FinancialReportResolver {
   @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
   getProfitLossReport(
     @Args('periodStart', { type: () => GraphQLISODateTime }) periodStart: Date,
-    @Args('periodEnd', { type: () => GraphQLISODateTime }) periodEnd: Date,
+      @Args('periodEnd', { type: () => GraphQLISODateTime }) periodEnd: Date,
   ): Promise<ProfitLossReport> {
     return this.financialReportService.getProfitLossReport(periodStart, periodEnd);
   }
@@ -43,7 +42,7 @@ export class FinancialReportResolver {
   @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
   getSalaryReport(
     @Args('periodStart', { type: () => GraphQLISODateTime }) periodStart: Date,
-    @Args('periodEnd', { type: () => GraphQLISODateTime }) periodEnd: Date,
+      @Args('periodEnd', { type: () => GraphQLISODateTime }) periodEnd: Date,
   ): Promise<SalaryReportItem[]> {
     return this.financialReportService.getSalaryReport(periodStart, periodEnd);
   }
@@ -53,7 +52,7 @@ export class FinancialReportResolver {
   @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
   getExpensesByCategory(
     @Args('periodStart', { type: () => GraphQLISODateTime }) periodStart: Date,
-    @Args('periodEnd', { type: () => GraphQLISODateTime }) periodEnd: Date,
+      @Args('periodEnd', { type: () => GraphQLISODateTime }) periodEnd: Date,
   ): Promise<ExpenseByCategory[]> {
     return this.financialReportService.getExpensesByCategory(periodStart, periodEnd);
   }
@@ -63,7 +62,7 @@ export class FinancialReportResolver {
   @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
   getFinancialDashboard(
     @Args('periodStart', { type: () => GraphQLISODateTime }) periodStart: Date,
-    @Args('periodEnd', { type: () => GraphQLISODateTime }) periodEnd: Date,
+      @Args('periodEnd', { type: () => GraphQLISODateTime }) periodEnd: Date,
   ): Promise<FinancialDashboard> {
     return this.financialReportService.getFinancialDashboard(periodStart, periodEnd);
   }
@@ -73,7 +72,7 @@ export class FinancialReportResolver {
   @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
   getDailyRevenue(
     @Args('periodStart', { type: () => GraphQLISODateTime }) periodStart: Date,
-    @Args('periodEnd', { type: () => GraphQLISODateTime }) periodEnd: Date,
+      @Args('periodEnd', { type: () => GraphQLISODateTime }) periodEnd: Date,
   ): Promise<DailyRevenueItem[]> {
     return this.financialReportService.getDailyRevenue(periodStart, periodEnd);
   }
