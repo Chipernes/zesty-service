@@ -504,11 +504,21 @@ async function seed() {
       let totalPrice = 0;
       const orderId = new Types.ObjectId();
 
+      // Check if this is a recent order (today or yesterday) - these should have active kitchen statuses
+      const isRecentOrder = (now.getTime() - orderDate.getTime()) < 2 * 24 * 60 * 60 * 1000;
+
       // Create order dishes
       for (const dish of selectedDishes) {
         const quantity = randomInt(1, 3);
         const price = dish.price * quantity;
         totalPrice += price;
+
+        // For recent orders, assign various statuses for kitchen display
+        let dishStatus = OrderDishStatus.SERVED;
+        if (isRecentOrder && Math.random() > 0.3) {
+          const activeStatuses = [OrderDishStatus.PENDING, OrderDishStatus.COOKING, OrderDishStatus.READY];
+          dishStatus = randomElement(activeStatuses);
+        }
 
         orderDishes.push({
           _id: new Types.ObjectId(),
@@ -516,21 +526,29 @@ async function seed() {
           dish: dish._id,
           quantity,
           price: dish.price,
-          status: OrderDishStatus.SERVED,
+          status: dishStatus,
           staff: randomElement(cooks)._id,
           created: orderDate,
           updated: orderDate,
         });
       }
 
-      const isCompleted = Math.random() > 0.05;
+      // Only complete orders if all dishes are served
+      const allDishesServed = !isRecentOrder || Math.random() > 0.7;
+      const isCompleted = allDishesServed && Math.random() > 0.05;
       const completedDate = isCompleted ? new Date(orderDate.getTime() + randomInt(30, 90) * 60000) : null;
+
+      // Determine order status based on completion
+      let orderStatus = OrderStatus.COMPLETED;
+      if (!isCompleted) {
+        orderStatus = Math.random() > 0.3 ? OrderStatus.IN_PROGRESS : OrderStatus.OPEN;
+      }
 
       const order = {
         _id: orderId,
         staff: waiter._id,
         table: table._id,
-        status: isCompleted ? OrderStatus.COMPLETED : (Math.random() > 0.5 ? OrderStatus.IN_PROGRESS : OrderStatus.CANCELLED),
+        status: orderStatus,
         totalPrice,
         paymentMethod: randomElement([OrderPaymentMethod.CARD, OrderPaymentMethod.CARD, OrderPaymentMethod.CASH, OrderPaymentMethod.MIXED]),
         created: orderDate,

@@ -1,8 +1,10 @@
 import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { createPaginationMeta, PaginationInput } from '../../../basics/types/pagination.types';
 import { Expense } from './expense.entity';
 import { CreateExpenseInput, UpdateExpenseInput, ExpenseFilterInput } from './expense.inputs';
+import { PaginatedExpenseResponse } from './expense.pagination';
 
 @Injectable()
 export class ExpenseActions {
@@ -57,6 +59,45 @@ export class ExpenseActions {
       .exec();
 
     return expenseList || [];
+  }
+
+  async findAllExpensesPaginated(
+    filter: ExpenseFilterInput | undefined,
+    pagination: PaginationInput,
+  ): Promise<PaginatedExpenseResponse> {
+    const { page = 1, limit = 20 } = pagination;
+    const skip = (page - 1) * limit;
+
+    const query: Record<string, unknown> = {};
+
+    if (filter?.category) {
+      query.category = filter.category;
+    }
+
+    if (filter?.dateFrom || filter?.dateTo) {
+      query.date = {};
+      if (filter.dateFrom) {
+        (query.date as Record<string, Date>).$gte = filter.dateFrom;
+      }
+      if (filter.dateTo) {
+        (query.date as Record<string, Date>).$lte = filter.dateTo;
+      }
+    }
+
+    const [items, total] = await Promise.all([
+      this.expenseModel
+        .find(query)
+        .sort({ date: -1 })
+        .skip(skip)
+        .limit(limit)
+        .exec(),
+      this.expenseModel.countDocuments(query).exec(),
+    ]);
+
+    return {
+      items: items || [],
+      meta: createPaginationMeta(total, page, limit),
+    };
   }
 
   async findExpenseById(id: string): Promise<Expense> {

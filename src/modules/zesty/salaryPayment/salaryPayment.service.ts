@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { PaginationInput } from '../../../basics/types/pagination.types';
 import { SalaryPaymentActions } from './salaryPayment.actions';
 import { SalaryPayment } from './salaryPayment.entity';
 import { CreateSalaryPaymentInput, UpdateSalaryPaymentInput, SalaryPaymentFilterInput } from './salaryPayment.inputs';
+import { PaginatedSalaryPaymentResponse } from './salaryPayment.pagination';
 
 @Injectable()
 export class SalaryPaymentService {
@@ -17,6 +19,13 @@ export class SalaryPaymentService {
   async findAll(filter?: SalaryPaymentFilterInput): Promise<SalaryPayment[]> {
     const allSalaryPayments = await this.actions.findAllSalaryPayments(filter);
     return allSalaryPayments;
+  }
+
+  async findAllPaginated(
+    filter: SalaryPaymentFilterInput | undefined,
+    pagination: PaginationInput,
+  ): Promise<PaginatedSalaryPaymentResponse> {
+    return this.actions.findAllSalaryPaymentsPaginated(filter, pagination);
   }
 
   async findOne(id: string): Promise<SalaryPayment> {

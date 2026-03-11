@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { PaginationInput } from '../../../basics/types/pagination.types';
 import { StaffActions } from './staff.actions';
 import { Staff } from './staff.entity';
 import { CreateStaffInput, UpdateStaffInput } from './staff.inputs';
+import { PaginatedStaffResponse } from './staff.pagination';
 
 @Injectable()
 export class StaffService {
@@ -17,6 +19,10 @@ export class StaffService {
   async findAll(): Promise<Staff[]> {
     const allStaff = await this.actions.findAllStaff();
     return allStaff;
+  }
+
+  async findAllPaginated(pagination: PaginationInput): Promise<PaginatedStaffResponse> {
+    return this.actions.findAllStaffPaginated(pagination);
   }
 
   async findOne(id: string): Promise<Staff> {

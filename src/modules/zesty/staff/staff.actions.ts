@@ -1,8 +1,10 @@
 import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { createPaginationMeta, PaginationInput } from '../../../basics/types/pagination.types';
 import { Staff } from './staff.entity';
 import { CreateStaffInput, UpdateStaffInput } from './staff.inputs';
+import { PaginatedStaffResponse } from './staff.pagination';
 
 @Injectable()
 export class StaffActions {
@@ -38,20 +40,30 @@ export class StaffActions {
   async findAllStaff(): Promise<Staff[]> {
     const staffList = await this.staffModel
       .find()
+      .sort({ created: -1 })
       .exec();
 
-    if (!staffList || staffList.length === 0) {
-      throw new NotFoundException(
-        {
-          code: 204,
-          message: 'Unable to find any staff records',
-          name: 'findAllStaff',
-        },
-        'findAllStaff',
-      );
-    }
+    return staffList || [];
+  }
 
-    return staffList;
+  async findAllStaffPaginated(pagination: PaginationInput): Promise<PaginatedStaffResponse> {
+    const { page = 1, limit = 20 } = pagination;
+    const skip = (page - 1) * limit;
+
+    const [items, total] = await Promise.all([
+      this.staffModel
+        .find()
+        .sort({ created: -1 })
+        .skip(skip)
+        .limit(limit)
+        .exec(),
+      this.staffModel.countDocuments().exec(),
+    ]);
+
+    return {
+      items: items || [],
+      meta: createPaginationMeta(total, page, limit),
+    };
   }
 
   async findStaffById(id: string): Promise<Staff> {
