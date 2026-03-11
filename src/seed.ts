@@ -1,0 +1,769 @@
+/* eslint-disable no-console */
+import { connect, connection, Types } from 'mongoose';
+import * as dotenv from 'dotenv';
+
+dotenv.config();
+
+// ============ Enums ============
+enum StaffGender {
+  MALE = 'Male',
+  FEMALE = 'Female',
+}
+
+enum StaffPosition {
+  COOK = 'Cook',
+  WAITER = 'Waiter',
+  ADMIN = 'Admin',
+}
+
+enum StaffStatus {
+  ACTIVE = 'Active',
+  OUT_OF_OFFICE = 'Out of Office',
+  SUSPENDED = 'Suspended',
+  TERMINATED = 'Terminated',
+}
+
+enum SalaryType {
+  HOURLY = 'Hourly',
+  MONTHLY = 'Monthly',
+  SHIFT_BASED = 'Shift Based',
+}
+
+enum TableSection {
+  MAIN_HALL = 'Main Hall',
+  TERRACE = 'Terrace',
+  VIP = 'VIP',
+  BAR = 'Bar',
+}
+
+enum TableStatus {
+  AVAILABLE = 'Available',
+  RESERVED = 'Reserved',
+  OCCUPIED = 'Occupied',
+  OUT_OF_SERVICE = 'Out of Service',
+}
+
+enum DishStatus {
+  AVAILABLE = 'Available',
+  OUT_OF_STOCK = 'Out of Stock',
+  SEASONAL = 'Seasonal',
+}
+
+enum IngredientUnit {
+  GRAM = 'g',
+  KILOGRAM = 'kg',
+  MILLILITER = 'ml',
+  LITER = 'l',
+  PIECE = 'pcs',
+}
+
+enum OrderStatus {
+  OPEN = 'Open',
+  IN_PROGRESS = 'In Pprogress',
+  COMPLETED = 'Completed',
+  CANCELLED = 'Cancelled',
+}
+
+enum OrderPaymentMethod {
+  CASH = 'Cash',
+  CARD = 'Card',
+  MIXED = 'Mixed',
+}
+
+enum OrderDishStatus {
+  PENDING = 'Pending',
+  COOKING = 'Cooking',
+  READY = 'Ready',
+  SERVED = 'Served',
+}
+
+enum ExpenseCategory {
+  RENT = 'Rent',
+  UTILITIES = 'Utilities',
+  INGREDIENTS = 'Ingredients',
+  MARKETING = 'Marketing',
+  EQUIPMENT_MAINTENANCE = 'Equipment Maintenance',
+  OTHER = 'Other',
+}
+
+enum PaymentStatus {
+  PENDING = 'Pending',
+  PAID = 'Paid',
+  CANCELLED = 'Cancelled',
+}
+
+enum ReceiptPaymentMethod {
+  CASH = 'Cash',
+  CARD = 'Card',
+  ONLINE = 'Online',
+}
+
+enum ReceiptStatus {
+  PAID = 'Paid',
+  UNPAID = 'Unpaid',
+}
+
+// ============ Helpers ============
+const randomInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
+const randomFloat = (min: number, max: number) => Math.random() * (max - min) + min;
+const randomElement = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+const randomDate = (start: Date, end: Date) => new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+
+// ============ Data Templates ============
+const ukrainianFirstNamesMale = ['Олександр', 'Дмитро', 'Андрій', 'Максим', 'Іван', 'Михайло', 'Сергій', 'Володимир', 'Артем', 'Назар'];
+const ukrainianFirstNamesFemale = ['Олена', 'Наталія', 'Марія', 'Анна', 'Юлія', 'Катерина', 'Тетяна', 'Ірина', 'Софія', 'Вікторія'];
+const ukrainianLastNames = ['Шевченко', 'Коваленко', 'Бондаренко', 'Ткаченко', 'Кравченко', 'Олійник', 'Мельник', 'Савченко', 'Петренко', 'Лисенко', 'Марченко', 'Гончаренко', 'Руденко', 'Павленко', 'Карпенко'];
+const ukrainianAddresses = [
+  'вул. Хрещатик, 15', 'вул. Велика Васильківська, 23', 'вул. Саксаганського, 45',
+  'вул. Богдана Хмельницького, 12', 'вул. Золотоворітська, 8', 'просп. Перемоги, 56',
+  'вул. Січових Стрільців, 34', 'вул. Антоновича, 67', 'вул. Льва Толстого, 22',
+  'вул. Пушкінська, 19', 'вул. Городецького, 5', 'вул. Прорізна, 11',
+];
+const bankNames = ['ПриватБанк', 'Monobank', 'ПУМБ', 'Ощадбанк', 'Укрсиббанк', 'А-Банк'];
+
+const menuTypes = [
+  { title: 'Сніданки', type: 'breakfast' },
+  { title: 'Обіди', type: 'lunch' },
+  { title: 'Вечеря', type: 'dinner' },
+  { title: 'Десерти', type: 'dessert' },
+  { title: 'Напої', type: 'drinks' },
+  { title: 'Салати', type: 'salads' },
+  { title: 'Супи', type: 'soups' },
+  { title: 'Основні страви', type: 'main' },
+];
+
+const dishesData = [
+  // Сніданки
+  { title: 'Яєчня з беконом', menu: 'breakfast', price: 145, description: 'Класична яєчня з хрустким беконом' },
+  { title: 'Омлет з овочами', menu: 'breakfast', price: 125, description: 'Пишний омлет з сезонними овочами' },
+  { title: 'Сирники з джемом', menu: 'breakfast', price: 135, description: 'Домашні сирники з ягідним джемом' },
+  { title: 'Вівсянка з фруктами', menu: 'breakfast', price: 95, description: 'Вівсяна каша зі свіжими фруктами' },
+  { title: 'Тости з авокадо', menu: 'breakfast', price: 165, description: 'Хрусткі тости з авокадо та яйцем пашот' },
+  // Салати
+  { title: 'Цезар з куркою', menu: 'salads', price: 195, description: 'Класичний салат Цезар з курячим філе' },
+  { title: 'Грецький салат', menu: 'salads', price: 165, description: 'Свіжі овочі з сиром фета' },
+  { title: 'Салат з тунцем', menu: 'salads', price: 215, description: 'Мікс салатів з тунцем та оливками' },
+  { title: 'Вітамінний салат', menu: 'salads', price: 125, description: 'Свіжі сезонні овочі з олією' },
+  // Супи
+  { title: 'Борщ український', menu: 'soups', price: 145, description: 'Традиційний борщ з пампушками' },
+  { title: 'Крем-суп грибний', menu: 'soups', price: 135, description: 'Ніжний крем-суп з білих грибів' },
+  { title: 'Солянка м\'ясна', menu: 'soups', price: 165, description: 'Насичена солянка з м\'ясним асорті' },
+  { title: 'Курячий бульйон', menu: 'soups', price: 95, description: 'Легкий курячий бульйон з локшиною' },
+  // Основні страви
+  { title: 'Стейк Рібай', menu: 'main', price: 485, description: 'Соковитий стейк середньої прожарки' },
+  { title: 'Лосось на грилі', menu: 'main', price: 395, description: 'Філе лосося з овочами гриль' },
+  { title: 'Курка по-київськи', menu: 'main', price: 245, description: 'Класична котлета по-київськи' },
+  { title: 'Свинячі реберця BBQ', menu: 'main', price: 345, description: 'Томлені реберця в соусі BBQ' },
+  { title: 'Паста Карбонара', menu: 'main', price: 195, description: 'Італійська паста з беконом та пармезаном' },
+  { title: 'Рататуй', menu: 'main', price: 175, description: 'Запечені овочі по-провансальськи' },
+  { title: 'Качина грудка', menu: 'main', price: 425, description: 'Качина грудка з ягідним соусом' },
+  { title: 'Шашлик зі свинини', menu: 'main', price: 285, description: 'Маринований шашлик з овочами' },
+  // Десерти
+  { title: 'Тірамісу', menu: 'dessert', price: 145, description: 'Італійський десерт з маскарпоне' },
+  { title: 'Чізкейк Нью-Йорк', menu: 'dessert', price: 155, description: 'Класичний американський чізкейк' },
+  { title: 'Наполеон', menu: 'dessert', price: 125, description: 'Шаруватий торт з заварним кремом' },
+  { title: 'Панна Котта', menu: 'dessert', price: 115, description: 'Італійський вершковий десерт' },
+  { title: 'Шоколадний фондан', menu: 'dessert', price: 165, description: 'Теплий шоколадний кекс з рідкою серединкою' },
+  // Напої
+  { title: 'Капучіно', menu: 'drinks', price: 65, description: 'Класичний капучіно' },
+  { title: 'Латте', menu: 'drinks', price: 75, description: 'Кава латте з молоком' },
+  { title: 'Американо', menu: 'drinks', price: 55, description: 'Класичний американо' },
+  { title: 'Свіжий сік', menu: 'drinks', price: 85, description: 'Свіжовичавлений сік на вибір' },
+  { title: 'Чай', menu: 'drinks', price: 45, description: 'Чай на вибір' },
+  { title: 'Лимонад домашній', menu: 'drinks', price: 75, description: 'Освіжаючий домашній лимонад' },
+  { title: 'Смузі ягідний', menu: 'drinks', price: 95, description: 'Смузі з лісових ягід' },
+];
+
+const ingredientsData = [
+  // М'ясо та риба
+  { title: 'Яловичина (рібай)', unit: IngredientUnit.KILOGRAM, stock: 25, isAllergic: false },
+  { title: 'Свинина', unit: IngredientUnit.KILOGRAM, stock: 30, isAllergic: false },
+  { title: 'Куряче філе', unit: IngredientUnit.KILOGRAM, stock: 40, isAllergic: false },
+  { title: 'Бекон', unit: IngredientUnit.KILOGRAM, stock: 15, isAllergic: false },
+  { title: 'Лосось', unit: IngredientUnit.KILOGRAM, stock: 12, isAllergic: true },
+  { title: 'Тунець', unit: IngredientUnit.KILOGRAM, stock: 8, isAllergic: true },
+  { title: 'Качина грудка', unit: IngredientUnit.KILOGRAM, stock: 10, isAllergic: false },
+  // Молочні продукти
+  { title: 'Молоко', unit: IngredientUnit.LITER, stock: 50, isAllergic: true },
+  { title: 'Вершки 33%', unit: IngredientUnit.LITER, stock: 20, isAllergic: true },
+  { title: 'Сир Фета', unit: IngredientUnit.KILOGRAM, stock: 8, isAllergic: true },
+  { title: 'Пармезан', unit: IngredientUnit.KILOGRAM, stock: 5, isAllergic: true },
+  { title: 'Маскарпоне', unit: IngredientUnit.KILOGRAM, stock: 4, isAllergic: true },
+  { title: 'Сир кисломолочний', unit: IngredientUnit.KILOGRAM, stock: 10, isAllergic: true },
+  { title: 'Масло вершкове', unit: IngredientUnit.KILOGRAM, stock: 8, isAllergic: true },
+  // Овочі
+  { title: 'Помідори', unit: IngredientUnit.KILOGRAM, stock: 30, isAllergic: false },
+  { title: 'Огірки', unit: IngredientUnit.KILOGRAM, stock: 25, isAllergic: false },
+  { title: 'Цибуля', unit: IngredientUnit.KILOGRAM, stock: 20, isAllergic: false },
+  { title: 'Часник', unit: IngredientUnit.KILOGRAM, stock: 5, isAllergic: false },
+  { title: 'Картопля', unit: IngredientUnit.KILOGRAM, stock: 50, isAllergic: false },
+  { title: 'Морква', unit: IngredientUnit.KILOGRAM, stock: 20, isAllergic: false },
+  { title: 'Буряк', unit: IngredientUnit.KILOGRAM, stock: 15, isAllergic: false },
+  { title: 'Капуста', unit: IngredientUnit.KILOGRAM, stock: 15, isAllergic: false },
+  { title: 'Салат Романо', unit: IngredientUnit.KILOGRAM, stock: 10, isAllergic: false },
+  { title: 'Авокадо', unit: IngredientUnit.PIECE, stock: 30, isAllergic: false },
+  { title: 'Болгарський перець', unit: IngredientUnit.KILOGRAM, stock: 12, isAllergic: false },
+  { title: 'Баклажани', unit: IngredientUnit.KILOGRAM, stock: 10, isAllergic: false },
+  { title: 'Кабачки', unit: IngredientUnit.KILOGRAM, stock: 10, isAllergic: false },
+  { title: 'Гриби шампіньйони', unit: IngredientUnit.KILOGRAM, stock: 15, isAllergic: false },
+  { title: 'Білі гриби', unit: IngredientUnit.KILOGRAM, stock: 5, isAllergic: false },
+  // Фрукти та ягоди
+  { title: 'Лимон', unit: IngredientUnit.KILOGRAM, stock: 10, isAllergic: false },
+  { title: 'Яблука', unit: IngredientUnit.KILOGRAM, stock: 15, isAllergic: false },
+  { title: 'Банани', unit: IngredientUnit.KILOGRAM, stock: 12, isAllergic: false },
+  { title: 'Ягоди мікс', unit: IngredientUnit.KILOGRAM, stock: 8, isAllergic: false },
+  { title: 'Апельсини', unit: IngredientUnit.KILOGRAM, stock: 15, isAllergic: false },
+  // Інше
+  { title: 'Яйця', unit: IngredientUnit.PIECE, stock: 200, isAllergic: true },
+  { title: 'Борошно', unit: IngredientUnit.KILOGRAM, stock: 30, isAllergic: true },
+  { title: 'Цукор', unit: IngredientUnit.KILOGRAM, stock: 20, isAllergic: false },
+  { title: 'Сіль', unit: IngredientUnit.KILOGRAM, stock: 10, isAllergic: false },
+  { title: 'Перець чорний', unit: IngredientUnit.GRAM, stock: 500, isAllergic: false },
+  { title: 'Оливкова олія', unit: IngredientUnit.LITER, stock: 15, isAllergic: false },
+  { title: 'Соняшникова олія', unit: IngredientUnit.LITER, stock: 20, isAllergic: false },
+  { title: 'Спагетті', unit: IngredientUnit.KILOGRAM, stock: 15, isAllergic: true },
+  { title: 'Рис', unit: IngredientUnit.KILOGRAM, stock: 20, isAllergic: false },
+  { title: 'Вівсяні пластівці', unit: IngredientUnit.KILOGRAM, stock: 10, isAllergic: true },
+  { title: 'Какао', unit: IngredientUnit.KILOGRAM, stock: 3, isAllergic: false },
+  { title: 'Шоколад чорний', unit: IngredientUnit.KILOGRAM, stock: 5, isAllergic: true },
+  { title: 'Кава зерна', unit: IngredientUnit.KILOGRAM, stock: 10, isAllergic: false },
+  { title: 'Чай асорті', unit: IngredientUnit.KILOGRAM, stock: 3, isAllergic: false },
+  { title: 'Оливки', unit: IngredientUnit.KILOGRAM, stock: 5, isAllergic: false },
+  { title: 'Хліб', unit: IngredientUnit.PIECE, stock: 50, isAllergic: true },
+];
+
+const supplierNames = [
+  'ТОВ "Фреш Продукт"', 'ПП "М\'ясний двір"', 'ФОП Коваленко', 'ТОВ "Молочна ферма"',
+  'ПП "Овочі та фрукти"', 'ТОВ "Seafood Ukraine"', 'ФОП Мельник', 'ТОВ "Бейкер Хаус"',
+  'ПП "Напої Оптом"', 'ТОВ "Господар"', 'ФОП Петренко',
+];
+
+// ============ Main Seed Function ============
+async function seed() {
+  const mongoUri = process.env.MONGODB_URI;
+  if (!mongoUri) {
+    console.error('MONGODB_URI is not defined');
+    process.exit(1);
+  }
+
+  console.log('Connecting to MongoDB...');
+  await connect(mongoUri, { dbName: 'zesty' });
+  console.log('Connected!');
+
+  const db = connection.db;
+  if (!db) {
+    console.error('Database connection failed');
+    process.exit(1);
+  }
+
+  // Drop all collections
+  console.log('\n🗑️  Clearing existing data...');
+  const collections = ['staffs', 'menus', 'dishes', 'ingredients', 'dishingredients', 'tables', 'orders', 'orderdishes', 'receipts', 'expenses', 'salarypayments', 'users'];
+  for (const col of collections) {
+    try {
+      await db.collection(col).drop();
+      console.log(`   Dropped: ${col}`);
+    } catch {
+      console.log(`   Collection ${col} doesn't exist, skipping...`);
+    }
+  }
+
+  const now = new Date();
+  const sixMonthsAgo = new Date(now);
+  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+  // ============ Create Staff ============
+  console.log('\n👥 Creating staff...');
+  const staffMembers: any[] = [];
+
+  // Admins (2)
+  for (let i = 0; i < 2; i++) {
+    const isMale = i % 2 === 0;
+    staffMembers.push({
+      _id: new Types.ObjectId(),
+      firstName: isMale ? randomElement(ukrainianFirstNamesMale) : randomElement(ukrainianFirstNamesFemale),
+      lastName: randomElement(ukrainianLastNames),
+      gender: isMale ? StaffGender.MALE : StaffGender.FEMALE,
+      phoneNumber: `+38067${randomInt(1000000, 9999999)}`,
+      address: randomElement(ukrainianAddresses),
+      position: StaffPosition.ADMIN,
+      status: StaffStatus.ACTIVE,
+      baseSalary: randomInt(28000, 38000),
+      salaryType: SalaryType.MONTHLY,
+      bankAccount: `UA${randomInt(10000000000000, 99999999999999)}${randomInt(10000000000000, 99999999999999)}`.slice(0, 29),
+      bankName: randomElement(bankNames),
+      hired: randomDate(new Date('2022-01-01'), sixMonthsAgo),
+      created: new Date(),
+      updated: new Date(),
+    });
+  }
+
+  // Cooks (5)
+  for (let i = 0; i < 5; i++) {
+    const isMale = Math.random() > 0.3;
+    staffMembers.push({
+      _id: new Types.ObjectId(),
+      firstName: isMale ? randomElement(ukrainianFirstNamesMale) : randomElement(ukrainianFirstNamesFemale),
+      lastName: randomElement(ukrainianLastNames),
+      gender: isMale ? StaffGender.MALE : StaffGender.FEMALE,
+      phoneNumber: `+38050${randomInt(1000000, 9999999)}`,
+      address: randomElement(ukrainianAddresses),
+      position: StaffPosition.COOK,
+      status: i < 4 ? StaffStatus.ACTIVE : StaffStatus.OUT_OF_OFFICE,
+      baseSalary: randomInt(800, 1200),
+      salaryType: SalaryType.SHIFT_BASED,
+      bankAccount: `UA${randomInt(10000000000000, 99999999999999)}${randomInt(10000000000000, 99999999999999)}`.slice(0, 29),
+      bankName: randomElement(bankNames),
+      hired: randomDate(new Date('2022-06-01'), sixMonthsAgo),
+      created: new Date(),
+      updated: new Date(),
+    });
+  }
+
+  // Waiters (8)
+  for (let i = 0; i < 8; i++) {
+    const isMale = Math.random() > 0.5;
+    staffMembers.push({
+      _id: new Types.ObjectId(),
+      firstName: isMale ? randomElement(ukrainianFirstNamesMale) : randomElement(ukrainianFirstNamesFemale),
+      lastName: randomElement(ukrainianLastNames),
+      gender: isMale ? StaffGender.MALE : StaffGender.FEMALE,
+      phoneNumber: `+38097${randomInt(1000000, 9999999)}`,
+      address: randomElement(ukrainianAddresses),
+      position: StaffPosition.WAITER,
+      status: i < 7 ? StaffStatus.ACTIVE : StaffStatus.SUSPENDED,
+      baseSalary: randomInt(120, 180),
+      salaryType: SalaryType.HOURLY,
+      bankAccount: `UA${randomInt(10000000000000, 99999999999999)}${randomInt(10000000000000, 99999999999999)}`.slice(0, 29),
+      bankName: randomElement(bankNames),
+      hired: randomDate(new Date('2023-01-01'), sixMonthsAgo),
+      created: new Date(),
+      updated: new Date(),
+    });
+  }
+
+  await db.collection('staffs').insertMany(staffMembers);
+  console.log(`   Created ${staffMembers.length} staff members`);
+
+  // ============ Create Tables ============
+  console.log('\n🪑 Creating tables...');
+  const tables: any[] = [];
+  let tableNum = 1;
+
+  // Main Hall (8 tables)
+  for (let i = 0; i < 8; i++) {
+    tables.push({
+      _id: new Types.ObjectId(),
+      number: tableNum++,
+      name: `Стіл ${tableNum - 1}`,
+      section: TableSection.MAIN_HALL,
+      capacity: randomElement([2, 4, 4, 6]),
+      status: TableStatus.AVAILABLE,
+      created: new Date(),
+      updated: new Date(),
+    });
+  }
+
+  // Terrace (5 tables)
+  for (let i = 0; i < 5; i++) {
+    tables.push({
+      _id: new Types.ObjectId(),
+      number: tableNum++,
+      name: `Тераса ${i + 1}`,
+      section: TableSection.TERRACE,
+      capacity: randomElement([2, 4, 6]),
+      status: TableStatus.AVAILABLE,
+      created: new Date(),
+      updated: new Date(),
+    });
+  }
+
+  // VIP (3 tables)
+  for (let i = 0; i < 3; i++) {
+    tables.push({
+      _id: new Types.ObjectId(),
+      number: tableNum++,
+      name: `VIP ${i + 1}`,
+      section: TableSection.VIP,
+      capacity: randomElement([4, 6, 8]),
+      status: TableStatus.AVAILABLE,
+      created: new Date(),
+      updated: new Date(),
+    });
+  }
+
+  // Bar (4 tables)
+  for (let i = 0; i < 4; i++) {
+    tables.push({
+      _id: new Types.ObjectId(),
+      number: tableNum++,
+      name: `Бар ${i + 1}`,
+      section: TableSection.BAR,
+      capacity: 2,
+      status: TableStatus.AVAILABLE,
+      created: new Date(),
+      updated: new Date(),
+    });
+  }
+
+  await db.collection('tables').insertMany(tables);
+  console.log(`   Created ${tables.length} tables`);
+
+  // ============ Create Menus ============
+  console.log('\n📋 Creating menus...');
+  const menus: any[] = menuTypes.map((m) => ({
+    _id: new Types.ObjectId(),
+    title: m.title,
+    type: m.type,
+    created: new Date(),
+    updated: new Date(),
+  }));
+
+  await db.collection('menus').insertMany(menus);
+  console.log(`   Created ${menus.length} menus`);
+
+  // ============ Create Ingredients ============
+  console.log('\n🥕 Creating ingredients...');
+  const ingredients: any[] = ingredientsData.map((ing) => ({
+    _id: new Types.ObjectId(),
+    title: ing.title,
+    unit: ing.unit,
+    stock: ing.stock,
+    isAllergic: ing.isAllergic,
+    created: new Date(),
+    updated: new Date(),
+  }));
+
+  await db.collection('ingredients').insertMany(ingredients);
+  console.log(`   Created ${ingredients.length} ingredients`);
+
+  // ============ Create Dishes ============
+  console.log('\n🍽️  Creating dishes...');
+  const dishes: any[] = dishesData.map((dish, index) => {
+    const menu = menus.find((m) => m.type === dish.menu);
+    return {
+      _id: new Types.ObjectId(),
+      dishId: index + 1,
+      title: dish.title,
+      description: dish.description,
+      menu: menu?._id,
+      price: dish.price,
+      photo: `https://picsum.photos/seed/${dish.title.replace(/\s/g, '')}/400/300`,
+      status: Math.random() > 0.1 ? DishStatus.AVAILABLE : DishStatus.OUT_OF_STOCK,
+      created: new Date(),
+      updated: new Date(),
+    };
+  });
+
+  await db.collection('dishes').insertMany(dishes);
+  console.log(`   Created ${dishes.length} dishes`);
+
+  // ============ Create DishIngredients ============
+  console.log('\n🔗 Creating dish-ingredient relations...');
+  const dishIngredients: any[] = [];
+  for (const dish of dishes) {
+    const numIngredients = randomInt(3, 7);
+    const shuffledIngredients = [...ingredients].sort(() => Math.random() - 0.5).slice(0, numIngredients);
+    for (const ing of shuffledIngredients) {
+      dishIngredients.push({
+        _id: new Types.ObjectId(),
+        dish: dish._id,
+        ingredient: ing._id,
+        quantity: randomFloat(0.05, 0.5),
+        created: new Date(),
+        updated: new Date(),
+      });
+    }
+  }
+
+  await db.collection('dishingredients').insertMany(dishIngredients);
+  console.log(`   Created ${dishIngredients.length} dish-ingredient relations`);
+
+  // ============ Create Orders & OrderDishes ============
+  console.log('\n📝 Creating orders...');
+  const orders: any[] = [];
+  const orderDishes: any[] = [];
+  const receipts: any[] = [];
+
+  const waiters = staffMembers.filter((s) => s.position === StaffPosition.WAITER);
+  const cooks = staffMembers.filter((s) => s.position === StaffPosition.COOK);
+
+  // Generate orders for last 6 months (15-25 orders per day)
+  for (let d = new Date(sixMonthsAgo); d <= now; d.setDate(d.getDate() + 1)) {
+    const ordersPerDay = randomInt(15, 25);
+
+    for (let i = 0; i < ordersPerDay; i++) {
+      const orderDate = new Date(d);
+      orderDate.setHours(randomInt(10, 22), randomInt(0, 59), randomInt(0, 59));
+
+      const waiter = randomElement(waiters);
+      const table = randomElement(tables);
+      const numDishes = randomInt(2, 6);
+      const selectedDishes = [...dishes].sort(() => Math.random() - 0.5).slice(0, numDishes);
+
+      let totalPrice = 0;
+      const orderId = new Types.ObjectId();
+
+      // Create order dishes
+      for (const dish of selectedDishes) {
+        const quantity = randomInt(1, 3);
+        const price = dish.price * quantity;
+        totalPrice += price;
+
+        orderDishes.push({
+          _id: new Types.ObjectId(),
+          order: orderId,
+          dish: dish._id,
+          quantity,
+          price: dish.price,
+          status: OrderDishStatus.SERVED,
+          staff: randomElement(cooks)._id,
+          created: orderDate,
+          updated: orderDate,
+        });
+      }
+
+      const isCompleted = Math.random() > 0.05;
+      const completedDate = isCompleted ? new Date(orderDate.getTime() + randomInt(30, 90) * 60000) : null;
+
+      const order = {
+        _id: orderId,
+        staff: waiter._id,
+        table: table._id,
+        status: isCompleted ? OrderStatus.COMPLETED : (Math.random() > 0.5 ? OrderStatus.IN_PROGRESS : OrderStatus.CANCELLED),
+        totalPrice,
+        paymentMethod: randomElement([OrderPaymentMethod.CARD, OrderPaymentMethod.CARD, OrderPaymentMethod.CASH, OrderPaymentMethod.MIXED]),
+        created: orderDate,
+        updated: completedDate || orderDate,
+        completed: completedDate,
+      };
+
+      orders.push(order);
+
+      // Create receipt for completed orders
+      if (isCompleted && completedDate) {
+        receipts.push({
+          _id: new Types.ObjectId(),
+          orderId: orderId,
+          table: table._id.toString(),
+          staff: waiter._id.toString(),
+          total: totalPrice,
+          paymentMethod: order.paymentMethod === OrderPaymentMethod.CARD ? ReceiptPaymentMethod.CARD : ReceiptPaymentMethod.CASH,
+          status: ReceiptStatus.PAID,
+          issued: completedDate,
+          paid: completedDate,
+          created: completedDate,
+          updated: completedDate,
+        });
+      }
+    }
+  }
+
+  await db.collection('orders').insertMany(orders);
+  console.log(`   Created ${orders.length} orders`);
+
+  await db.collection('orderdishes').insertMany(orderDishes);
+  console.log(`   Created ${orderDishes.length} order dishes`);
+
+  await db.collection('receipts').insertMany(receipts);
+  console.log(`   Created ${receipts.length} receipts`);
+
+  // ============ Create Expenses ============
+  console.log('\n💸 Creating expenses...');
+  const expenses: any[] = [];
+
+  for (let d = new Date(sixMonthsAgo); d <= now; d.setDate(d.getDate() + 1)) {
+    const expenseDate = new Date(d);
+
+    // Monthly expenses (rent, utilities) - 1st of each month
+    if (d.getDate() === 1) {
+      expenses.push({
+        _id: new Types.ObjectId(),
+        category: ExpenseCategory.RENT,
+        amount: 55000,
+        description: `Оренда приміщення за ${d.toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' })}`,
+        date: expenseDate,
+        supplier: 'ТОВ "Комерційна нерухомість"',
+        invoiceNumber: `INV-RENT-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`,
+        created: expenseDate,
+        updated: expenseDate,
+      });
+
+      expenses.push({
+        _id: new Types.ObjectId(),
+        category: ExpenseCategory.UTILITIES,
+        amount: randomInt(8000, 15000),
+        description: `Комунальні послуги за ${d.toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' })}`,
+        date: expenseDate,
+        supplier: 'Київенерго',
+        invoiceNumber: `INV-UTIL-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}`,
+        created: expenseDate,
+        updated: expenseDate,
+      });
+    }
+
+    // Ingredients (3-5 times per week)
+    if (Math.random() > 0.5) {
+      expenses.push({
+        _id: new Types.ObjectId(),
+        category: ExpenseCategory.INGREDIENTS,
+        amount: randomInt(2000, 12000),
+        description: `Закупівля продуктів`,
+        date: expenseDate,
+        supplier: randomElement(supplierNames),
+        invoiceNumber: `INV-ING-${Date.now()}-${randomInt(100, 999)}`,
+        created: expenseDate,
+        updated: expenseDate,
+      });
+    }
+
+    // Marketing (2-3 times per month)
+    if (d.getDate() === 5 || d.getDate() === 15 || (d.getDate() === 25 && Math.random() > 0.5)) {
+      expenses.push({
+        _id: new Types.ObjectId(),
+        category: ExpenseCategory.MARKETING,
+        amount: randomInt(3000, 15000),
+        description: randomElement(['Реклама в Instagram', 'Реклама в Google', 'Флаєри та банери', 'Спонсорство заходу', 'SMM послуги']),
+        date: expenseDate,
+        supplier: randomElement(['Digital Agency', 'ФОП Маркетолог', 'ТОВ "Реклама Плюс"']),
+        invoiceNumber: `INV-MKT-${Date.now()}-${randomInt(100, 999)}`,
+        created: expenseDate,
+        updated: expenseDate,
+      });
+    }
+
+    // Equipment maintenance (1-2 times per month)
+    if (d.getDate() === 10 || (d.getDate() === 20 && Math.random() > 0.6)) {
+      expenses.push({
+        _id: new Types.ObjectId(),
+        category: ExpenseCategory.EQUIPMENT_MAINTENANCE,
+        amount: randomInt(1000, 25000),
+        description: randomElement(['Ремонт холодильника', 'Обслуговування печі', 'Заміна фільтрів витяжки', 'Ремонт посудомийки', 'Сервіс кавомашини']),
+        date: expenseDate,
+        supplier: randomElement(['СервісТех', 'ФОП Майстер', 'ТОВ "Ремонт Обладнання"']),
+        invoiceNumber: `INV-EQ-${Date.now()}-${randomInt(100, 999)}`,
+        created: expenseDate,
+        updated: expenseDate,
+      });
+    }
+
+    // Other expenses (random)
+    if (Math.random() > 0.9) {
+      expenses.push({
+        _id: new Types.ObjectId(),
+        category: ExpenseCategory.OTHER,
+        amount: randomInt(500, 5000),
+        description: randomElement(['Канцтовари', 'Миючі засоби', 'Уніформа персоналу', 'Декор', 'Дрібний ремонт']),
+        date: expenseDate,
+        supplier: randomElement(supplierNames),
+        invoiceNumber: `INV-OTH-${Date.now()}-${randomInt(100, 999)}`,
+        created: expenseDate,
+        updated: expenseDate,
+      });
+    }
+  }
+
+  await db.collection('expenses').insertMany(expenses);
+  console.log(`   Created ${expenses.length} expenses`);
+
+  // ============ Create Salary Payments ============
+  console.log('\n💰 Creating salary payments...');
+  const salaryPayments: any[] = [];
+
+  for (let m = 0; m < 6; m++) {
+    const paymentMonth = new Date(now);
+    paymentMonth.setMonth(paymentMonth.getMonth() - m);
+
+    const periodStart = new Date(paymentMonth.getFullYear(), paymentMonth.getMonth(), 1);
+    const periodEnd = new Date(paymentMonth.getFullYear(), paymentMonth.getMonth() + 1, 0);
+
+    for (const staff of staffMembers) {
+      if (staff.status === StaffStatus.TERMINATED) continue;
+
+      let baseAmount = 0;
+      let hoursWorked: number | undefined;
+      let shiftsWorked: number | undefined;
+
+      switch (staff.salaryType) {
+        case SalaryType.MONTHLY:
+          baseAmount = staff.baseSalary;
+          break;
+        case SalaryType.HOURLY:
+          hoursWorked = randomInt(140, 180);
+          baseAmount = staff.baseSalary * hoursWorked;
+          break;
+        case SalaryType.SHIFT_BASED:
+          shiftsWorked = randomInt(18, 24);
+          baseAmount = staff.baseSalary * shiftsWorked;
+          break;
+      }
+
+      const bonuses = Math.random() > 0.7 ? randomInt(500, 3000) : 0;
+      const deductions = Math.random() > 0.85 ? randomInt(200, 1000) : 0;
+      const totalAmount = baseAmount + bonuses - deductions;
+
+      const isPaid = m > 0 || (m === 0 && now.getDate() > 10);
+      const paidAt = isPaid ? new Date(periodEnd.getFullYear(), periodEnd.getMonth() + 1, randomInt(5, 10)) : undefined;
+
+      salaryPayments.push({
+        _id: new Types.ObjectId(),
+        staff: staff._id,
+        baseAmount,
+        bonuses,
+        deductions,
+        totalAmount,
+        periodStart,
+        periodEnd,
+        hoursWorked,
+        shiftsWorked,
+        status: isPaid ? PaymentStatus.PAID : PaymentStatus.PENDING,
+        notes: bonuses > 0 ? 'Премія за хорошу роботу' : undefined,
+        paidAt,
+        created: periodEnd,
+        updated: paidAt || periodEnd,
+      });
+    }
+  }
+
+  await db.collection('salarypayments').insertMany(salaryPayments);
+  console.log(`   Created ${salaryPayments.length} salary payments`);
+
+  // ============ Create Admin User ============
+  console.log('\n👤 Creating admin user...');
+  const bcrypt = await import('bcrypt');
+  const hashedPassword = await bcrypt.hash('admin123', 10);
+
+  await db.collection('users').insertOne({
+    _id: new Types.ObjectId(),
+    email: 'admin@zesty.com',
+    login: 'admin',
+    password: hashedPassword,
+    role: 'ADMIN',
+    created: new Date(),
+    updated: new Date(),
+  });
+  console.log('   Created admin user (login: admin, password: admin123)');
+
+  // ============ Summary ============
+  console.log('\n✅ Seed completed successfully!');
+  console.log('\n📊 Summary:');
+  console.log(`   Staff: ${staffMembers.length}`);
+  console.log(`   Tables: ${tables.length}`);
+  console.log(`   Menus: ${menus.length}`);
+  console.log(`   Dishes: ${dishes.length}`);
+  console.log(`   Ingredients: ${ingredients.length}`);
+  console.log(`   Dish-Ingredients: ${dishIngredients.length}`);
+  console.log(`   Orders: ${orders.length}`);
+  console.log(`   Order Dishes: ${orderDishes.length}`);
+  console.log(`   Receipts: ${receipts.length}`);
+  console.log(`   Expenses: ${expenses.length}`);
+  console.log(`   Salary Payments: ${salaryPayments.length}`);
+
+  await connection.close();
+  console.log('\n👋 Disconnected from MongoDB');
+}
+
+seed().catch((err) => {
+  console.error('Seed error:', err);
+  process.exit(1);
+});

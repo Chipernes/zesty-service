@@ -11,6 +11,12 @@ import { DishIngredientActions } from './dishIngredient/dishIngredient.actions';
 import { DishIngredient, DishIngredientSchema } from './dishIngredient/dishIngredient.entity';
 import { DishIngredientResolver } from './dishIngredient/dishIngredient.resolver';
 import { DishIngredientService } from './dishIngredient/dishIngredient.service';
+import { ExpenseActions } from './expense/expense.actions';
+import { Expense, ExpenseSchema } from './expense/expense.entity';
+import { ExpenseResolver } from './expense/expense.resolver';
+import { ExpenseService } from './expense/expense.service';
+import { FinancialReportResolver } from './financialReport/financialReport.resolver';
+import { FinancialReportService } from './financialReport/financialReport.service';
 import { IngredientActions } from './ingredient/ingredient.actions';
 import { Ingredient, IngredientSchema } from './ingredient/ingredient.entity';
 import { IngredientResolver } from './ingredient/ingredient.resolver';
@@ -31,6 +37,10 @@ import { ReceiptActions } from './receipt/receipt.actions';
 import { Receipt, ReceiptSchema } from './receipt/receipt.entity';
 import { ReceiptResolver } from './receipt/receipt.resolver';
 import { ReceiptService } from './receipt/receipt.service';
+import { SalaryPaymentActions } from './salaryPayment/salaryPayment.actions';
+import { SalaryPayment, SalaryPaymentSchema } from './salaryPayment/salaryPayment.entity';
+import { SalaryPaymentResolver } from './salaryPayment/salaryPayment.resolver';
+import { SalaryPaymentService } from './salaryPayment/salaryPayment.service';
 import { StaffActions } from './staff/staff.actions';
 import { Staff, StaffSchema } from './staff/staff.entity';
 import { StaffResolver } from './staff/staff.resolver';
@@ -120,6 +130,20 @@ import { UserService } from './user/user.service';
         },
         inject: [getConnectionToken('Database')],
       },
+      {
+        name: Expense.name,
+        useFactory: async () => {
+          return ExpenseSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
+      {
+        name: SalaryPayment.name,
+        useFactory: async () => {
+          return SalaryPaymentSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
     ]),
     MongooseModule.forFeature([
       {
@@ -162,6 +186,14 @@ import { UserService } from './user/user.service';
         name: User.name,
         schema: UserSchema,
       },
+      {
+        name: Expense.name,
+        schema: ExpenseSchema,
+      },
+      {
+        name: SalaryPayment.name,
+        schema: SalaryPaymentSchema,
+      },
     ]),
   ],
   providers: [
@@ -176,6 +208,9 @@ import { UserService } from './user/user.service';
     OrderResolver, OrderService, OrderActions,
     OrderDishResolver, OrderDishService, OrderDishActions,
     UserResolver, UserService, UserActions,
+    ExpenseResolver, ExpenseService, ExpenseActions,
+    SalaryPaymentResolver, SalaryPaymentService, SalaryPaymentActions,
+    FinancialReportResolver, FinancialReportService,
   ],
   exports: [UserService],
 })
