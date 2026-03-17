@@ -53,6 +53,8 @@ import { UserActions } from './user/user.actions';
 import { User, UserSchema } from './user/user.entity';
 import { UserResolver } from './user/user.resolver';
 import { UserService } from './user/user.service';
+import { StockResolver } from './stock/stock.resolver';
+import { StockService } from './stock/stock.service';
 
 @Module({
   imports: [
@@ -211,6 +213,7 @@ import { UserService } from './user/user.service';
     ExpenseResolver, ExpenseService, ExpenseActions,
     SalaryPaymentResolver, SalaryPaymentService, SalaryPaymentActions,
     FinancialReportResolver, FinancialReportService,
+    StockResolver, StockService,
   ],
   exports: [UserService],
 })
