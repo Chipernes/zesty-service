@@ -20,6 +20,16 @@ export class CreateIngredientInput {
   @Field(() => Float)
     stock: number;
 
+  @IsOptional()
+  @IsNumber()
+  @Field(() => Float, { nullable: true })
+    minStockLevel?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Field(() => Float, { nullable: true })
+    costPerUnit?: number;
+
   @IsBoolean()
   @Field(() => Boolean)
     isAllergic: boolean;
