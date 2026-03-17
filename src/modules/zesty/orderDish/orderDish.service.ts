@@ -3,11 +3,14 @@ import { OrderDishStatus, TableSection } from '../../../basics/enums/common.enum
 import { OrderDishActions } from './orderDish.actions';
 import { OrderDish } from './orderDish.entity';
 import { CreateOrderDishInput, UpdateOrderDishInput } from './orderDish.inputs';
+import { StockService } from '../stock/stock.service';
+import { Dish } from '../dish/dish.entity';
 
 @Injectable()
 export class OrderDishService {
   constructor(
     private readonly actions: OrderDishActions,
+    private readonly stockService: StockService,
   ) {}
 
   async create(createOrderDishInput: CreateOrderDishInput): Promise<OrderDish> {
@@ -47,6 +50,15 @@ export class OrderDishService {
   }
 
   async updateStatus(id: string, status: OrderDishStatus): Promise<OrderDish> {
+    const orderDish = await this.actions.findOrderDishById(id);
+
+    // Deduct ingredients when dish becomes ready
+    if (status === OrderDishStatus.READY && orderDish.status !== OrderDishStatus.READY) {
+      const dish = orderDish.dish as unknown as Dish;
+      const quantity = orderDish.quantity || 1;
+      await this.stockService.deductIngredientsForDish(dish._id.toString(), quantity);
+    }
+
     const updatedOrderDish = await this.actions.updateOrderDishStatus(id, status);
     return updatedOrderDish;
   }
