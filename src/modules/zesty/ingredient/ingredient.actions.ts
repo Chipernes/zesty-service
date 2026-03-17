@@ -131,4 +131,88 @@ export class IngredientActions {
 
     return deletedIngredient;
   }
+
+  async findLowStockIngredients(): Promise<Ingredient[]> {
+    const ingredients = await this.ingredientModel
+      .find({
+        $expr: { $lte: ['$stock', '$minStockLevel'] },
+      })
+      .exec();
+
+    return ingredients || [];
+  }
+
+  async updateStock(id: string, quantity: number): Promise<Ingredient> {
+    const updatedIngredient = await this.ingredientModel.findOneAndUpdate(
+      { _id: id },
+      {
+        stock: quantity,
+        updated: new Date(),
+      },
+      { new: true },
+    ).exec();
+
+    if (!updatedIngredient) {
+      throw new NotFoundException(
+        {
+          code: 204,
+          message: `Unable to find any ingredient by id: ${id}`,
+          name: 'updateStock',
+          params: id,
+        },
+        'updateStock',
+      );
+    }
+
+    return updatedIngredient;
+  }
+
+  async deductStock(id: string, quantity: number): Promise<Ingredient> {
+    const ingredient = await this.ingredientModel.findById(id).exec();
+
+    if (!ingredient) {
+      throw new NotFoundException(
+        {
+          code: 204,
+          message: `Unable to find any ingredient by id: ${id}`,
+          name: 'deductStock',
+          params: id,
+        },
+        'deductStock',
+      );
+    }
+
+    const newStock = Math.max(0, ingredient.stock - quantity);
+
+    const updatedIngredient = await this.ingredientModel.findOneAndUpdate(
+      { _id: id },
+      {
+        stock: newStock,
+        updated: new Date(),
+      },
+      { new: true },
+    ).exec();
+
+    if (!updatedIngredient) {
+      throw new NotFoundException(
+        {
+          code: 204,
+          message: `Unable to update ingredient stock by id: ${id}`,
+          name: 'deductStock',
+          params: id,
+        },
+        'deductStock',
+      );
+    }
+
+    return updatedIngredient;
+  }
+
+  async findIngredientsByIds(ids: string[]): Promise<Ingredient[]> {
+    const ingredients = await this.ingredientModel
+      .find({ _id: { $in: ids } })
+      .exec();
+
+    return ingredients || [];
+  }
 }

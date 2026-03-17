@@ -1,4 +1,4 @@
-import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { Resolver, Query, Mutation, Args, Float } from '@nestjs/graphql';
 import { Ingredient } from './ingredient.entity';
 import { CreateIngredientInput, UpdateIngredientInput } from './ingredient.inputs';
 import { IngredientService } from './ingredient.service';
@@ -39,5 +39,18 @@ export class IngredientResolver {
     @Args('id', { type: () => String }) id: string,
   ): Promise<Ingredient> {
     return this.ingredientService.remove(id);
+  }
+
+  @Query(() => [Ingredient])
+  findLowStockIngredients(): Promise<Ingredient[]> {
+    return this.ingredientService.findLowStock();
+  }
+
+  @Mutation(() => Ingredient)
+  updateIngredientStock(
+    @Args('id', { type: () => String }) id: string,
+      @Args('quantity', { type: () => Float }) quantity: number,
+  ): Promise<Ingredient> {
+    return this.ingredientService.updateStock(id, quantity);
   }
 }
