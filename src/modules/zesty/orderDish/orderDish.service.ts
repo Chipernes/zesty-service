@@ -55,8 +55,10 @@ export class OrderDishService {
     // Deduct ingredients when dish becomes ready
     if (status === OrderDishStatus.READY && orderDish.status !== OrderDishStatus.READY) {
       const dish = orderDish.dish as unknown as Dish;
+      const dishId = dish?._id?.toString() || (orderDish.dish as unknown as string);
       const quantity = orderDish.quantity || 1;
-      await this.stockService.deductIngredientsForDish(dish._id.toString(), quantity);
+
+      await this.stockService.deductIngredientsForDish(dishId, quantity);
     }
 
     const updatedOrderDish = await this.actions.updateOrderDishStatus(id, status);

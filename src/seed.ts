@@ -232,6 +232,266 @@ const ingredientsData = [
   { title: 'Хліб', unit: IngredientUnit.PIECE, stock: 50, minStockLevel: 15, costPerUnit: 18, isAllergic: true },
 ];
 
+// Logical connections dish-ingredients
+const dishIngredientsMapping: Record<string, { ingredient: string; quantity: number }[]> = {
+  // Breakfasts
+  'Яєчня з беконом': [
+    { ingredient: 'Яйця', quantity: 3 },
+    { ingredient: 'Бекон', quantity: 0.1 },
+    { ingredient: 'Масло вершкове', quantity: 0.02 },
+    { ingredient: 'Сіль', quantity: 0.005 },
+    { ingredient: 'Перець чорний', quantity: 2 },
+  ],
+  'Омлет з овочами': [
+    { ingredient: 'Яйця', quantity: 3 },
+    { ingredient: 'Молоко', quantity: 0.05 },
+    { ingredient: 'Помідори', quantity: 0.1 },
+    { ingredient: 'Болгарський перець', quantity: 0.05 },
+    { ingredient: 'Цибуля', quantity: 0.03 },
+    { ingredient: 'Масло вершкове', quantity: 0.02 },
+    { ingredient: 'Сіль', quantity: 0.005 },
+  ],
+  'Сирники з джемом': [
+    { ingredient: 'Сир кисломолочний', quantity: 0.25 },
+    { ingredient: 'Яйця', quantity: 1 },
+    { ingredient: 'Борошно', quantity: 0.03 },
+    { ingredient: 'Цукор', quantity: 0.02 },
+    { ingredient: 'Ягоди мікс', quantity: 0.05 },
+    { ingredient: 'Масло вершкове', quantity: 0.02 },
+  ],
+  'Вівсянка з фруктами': [
+    { ingredient: 'Вівсяні пластівці', quantity: 0.08 },
+    { ingredient: 'Молоко', quantity: 0.2 },
+    { ingredient: 'Банани', quantity: 0.1 },
+    { ingredient: 'Яблука', quantity: 0.05 },
+    { ingredient: 'Ягоди мікс', quantity: 0.03 },
+    { ingredient: 'Цукор', quantity: 0.01 },
+  ],
+  'Тости з авокадо': [
+    { ingredient: 'Хліб', quantity: 2 },
+    { ingredient: 'Авокадо', quantity: 1 },
+    { ingredient: 'Яйця', quantity: 1 },
+    { ingredient: 'Лимон', quantity: 0.02 },
+    { ingredient: 'Сіль', quantity: 0.003 },
+    { ingredient: 'Оливкова олія', quantity: 0.01 },
+  ],
+  // Salads
+  'Цезар з куркою': [
+    { ingredient: 'Куряче філе', quantity: 0.15 },
+    { ingredient: 'Салат Романо', quantity: 0.1 },
+    { ingredient: 'Пармезан', quantity: 0.03 },
+    { ingredient: 'Хліб', quantity: 0.5 },
+    { ingredient: 'Яйця', quantity: 1 },
+    { ingredient: 'Оливкова олія', quantity: 0.02 },
+    { ingredient: 'Часник', quantity: 0.01 },
+  ],
+  'Грецький салат': [
+    { ingredient: 'Помідори', quantity: 0.15 },
+    { ingredient: 'Огірки', quantity: 0.1 },
+    { ingredient: 'Сир Фета', quantity: 0.08 },
+    { ingredient: 'Цибуля', quantity: 0.03 },
+    { ingredient: 'Болгарський перець', quantity: 0.05 },
+    { ingredient: 'Оливки', quantity: 0.03 },
+    { ingredient: 'Оливкова олія', quantity: 0.02 },
+  ],
+  'Салат з тунцем': [
+    { ingredient: 'Тунець', quantity: 0.12 },
+    { ingredient: 'Салат Романо', quantity: 0.08 },
+    { ingredient: 'Помідори', quantity: 0.1 },
+    { ingredient: 'Яйця', quantity: 1 },
+    { ingredient: 'Оливки', quantity: 0.03 },
+    { ingredient: 'Оливкова олія', quantity: 0.02 },
+    { ingredient: 'Лимон', quantity: 0.02 },
+  ],
+  'Вітамінний салат': [
+    { ingredient: 'Капуста', quantity: 0.15 },
+    { ingredient: 'Морква', quantity: 0.1 },
+    { ingredient: 'Огірки', quantity: 0.08 },
+    { ingredient: 'Болгарський перець', quantity: 0.05 },
+    { ingredient: 'Соняшникова олія', quantity: 0.02 },
+    { ingredient: 'Лимон', quantity: 0.02 },
+    { ingredient: 'Сіль', quantity: 0.003 },
+  ],
+  // Soups
+  'Борщ український': [
+    { ingredient: 'Буряк', quantity: 0.15 },
+    { ingredient: 'Капуста', quantity: 0.1 },
+    { ingredient: 'Картопля', quantity: 0.12 },
+    { ingredient: 'Морква', quantity: 0.05 },
+    { ingredient: 'Цибуля', quantity: 0.05 },
+    { ingredient: 'Помідори', quantity: 0.05 },
+    { ingredient: 'Свинина', quantity: 0.1 },
+    { ingredient: 'Часник', quantity: 0.01 },
+    { ingredient: 'Сіль', quantity: 0.005 },
+  ],
+  'Крем-суп грибний': [
+    { ingredient: 'Білі гриби', quantity: 0.15 },
+    { ingredient: 'Гриби шампіньйони', quantity: 0.1 },
+    { ingredient: 'Вершки 33%', quantity: 0.15 },
+    { ingredient: 'Цибуля', quantity: 0.05 },
+    { ingredient: 'Часник', quantity: 0.01 },
+    { ingredient: 'Масло вершкове', quantity: 0.02 },
+    { ingredient: 'Сіль', quantity: 0.005 },
+  ],
+  'Солянка м\'ясна': [
+    { ingredient: 'Свинина', quantity: 0.1 },
+    { ingredient: 'Куряче філе', quantity: 0.08 },
+    { ingredient: 'Бекон', quantity: 0.05 },
+    { ingredient: 'Цибуля', quantity: 0.05 },
+    { ingredient: 'Огірки', quantity: 0.05 },
+    { ingredient: 'Оливки', quantity: 0.03 },
+    { ingredient: 'Помідори', quantity: 0.05 },
+    { ingredient: 'Лимон', quantity: 0.02 },
+    { ingredient: 'Сіль', quantity: 0.005 },
+  ],
+  'Курячий бульйон': [
+    { ingredient: 'Куряче філе', quantity: 0.2 },
+    { ingredient: 'Морква', quantity: 0.05 },
+    { ingredient: 'Цибуля', quantity: 0.05 },
+    { ingredient: 'Картопля', quantity: 0.08 },
+    { ingredient: 'Сіль', quantity: 0.005 },
+    { ingredient: 'Перець чорний', quantity: 2 },
+  ],
+  // Main dishes
+  'Стейк Рібай': [
+    { ingredient: 'Яловичина (рібай)', quantity: 0.35 },
+    { ingredient: 'Оливкова олія', quantity: 0.02 },
+    { ingredient: 'Масло вершкове', quantity: 0.03 },
+    { ingredient: 'Часник', quantity: 0.01 },
+    { ingredient: 'Сіль', quantity: 0.005 },
+    { ingredient: 'Перець чорний', quantity: 3 },
+  ],
+  'Лосось на грилі': [
+    { ingredient: 'Лосось', quantity: 0.25 },
+    { ingredient: 'Лимон', quantity: 0.03 },
+    { ingredient: 'Оливкова олія', quantity: 0.02 },
+    { ingredient: 'Часник', quantity: 0.01 },
+    { ingredient: 'Кабачки', quantity: 0.1 },
+    { ingredient: 'Болгарський перець', quantity: 0.08 },
+    { ingredient: 'Сіль', quantity: 0.005 },
+  ],
+  'Курка по-київськи': [
+    { ingredient: 'Куряче філе', quantity: 0.2 },
+    { ingredient: 'Масло вершкове', quantity: 0.05 },
+    { ingredient: 'Яйця', quantity: 1 },
+    { ingredient: 'Борошно', quantity: 0.03 },
+    { ingredient: 'Хліб', quantity: 0.5 },
+    { ingredient: 'Соняшникова олія', quantity: 0.1 },
+    { ingredient: 'Сіль', quantity: 0.005 },
+  ],
+  'Свинячі реберця BBQ': [
+    { ingredient: 'Свинина', quantity: 0.4 },
+    { ingredient: 'Помідори', quantity: 0.1 },
+    { ingredient: 'Цибуля', quantity: 0.05 },
+    { ingredient: 'Часник', quantity: 0.01 },
+    { ingredient: 'Цукор', quantity: 0.02 },
+    { ingredient: 'Сіль', quantity: 0.005 },
+    { ingredient: 'Перець чорний', quantity: 3 },
+  ],
+  'Паста Карбонара': [
+    { ingredient: 'Спагетті', quantity: 0.15 },
+    { ingredient: 'Бекон', quantity: 0.1 },
+    { ingredient: 'Яйця', quantity: 2 },
+    { ingredient: 'Пармезан', quantity: 0.05 },
+    { ingredient: 'Вершки 33%', quantity: 0.05 },
+    { ingredient: 'Часник', quantity: 0.01 },
+    { ingredient: 'Перець чорний', quantity: 3 },
+  ],
+  'Рататуй': [
+    { ingredient: 'Баклажани', quantity: 0.12 },
+    { ingredient: 'Кабачки', quantity: 0.12 },
+    { ingredient: 'Помідори', quantity: 0.15 },
+    { ingredient: 'Болгарський перець', quantity: 0.1 },
+    { ingredient: 'Цибуля', quantity: 0.05 },
+    { ingredient: 'Часник', quantity: 0.01 },
+    { ingredient: 'Оливкова олія', quantity: 0.03 },
+  ],
+  'Качина грудка': [
+    { ingredient: 'Качина грудка', quantity: 0.3 },
+    { ingredient: 'Ягоди мікс', quantity: 0.05 },
+    { ingredient: 'Апельсини', quantity: 0.1 },
+    { ingredient: 'Масло вершкове', quantity: 0.02 },
+    { ingredient: 'Цукор', quantity: 0.02 },
+    { ingredient: 'Сіль', quantity: 0.005 },
+    { ingredient: 'Перець чорний', quantity: 2 },
+  ],
+  'Шашлик зі свинини': [
+    { ingredient: 'Свинина', quantity: 0.3 },
+    { ingredient: 'Цибуля', quantity: 0.1 },
+    { ingredient: 'Помідори', quantity: 0.1 },
+    { ingredient: 'Болгарський перець', quantity: 0.08 },
+    { ingredient: 'Лимон', quantity: 0.02 },
+    { ingredient: 'Сіль', quantity: 0.005 },
+    { ingredient: 'Перець чорний', quantity: 3 },
+  ],
+  // Desserts
+  'Тірамісу': [
+    { ingredient: 'Маскарпоне', quantity: 0.15 },
+    { ingredient: 'Яйця', quantity: 2 },
+    { ingredient: 'Цукор', quantity: 0.05 },
+    { ingredient: 'Кава зерна', quantity: 0.01 },
+    { ingredient: 'Какао', quantity: 0.01 },
+    { ingredient: 'Борошно', quantity: 0.05 },
+  ],
+  'Чізкейк Нью-Йорк': [
+    { ingredient: 'Сир кисломолочний', quantity: 0.2 },
+    { ingredient: 'Вершки 33%', quantity: 0.1 },
+    { ingredient: 'Яйця', quantity: 2 },
+    { ingredient: 'Цукор', quantity: 0.05 },
+    { ingredient: 'Борошно', quantity: 0.05 },
+    { ingredient: 'Масло вершкове', quantity: 0.03 },
+  ],
+  'Наполеон': [
+    { ingredient: 'Борошно', quantity: 0.15 },
+    { ingredient: 'Масло вершкове', quantity: 0.1 },
+    { ingredient: 'Молоко', quantity: 0.2 },
+    { ingredient: 'Яйця', quantity: 2 },
+    { ingredient: 'Цукор', quantity: 0.08 },
+  ],
+  'Панна Котта': [
+    { ingredient: 'Вершки 33%', quantity: 0.2 },
+    { ingredient: 'Молоко', quantity: 0.1 },
+    { ingredient: 'Цукор', quantity: 0.04 },
+    { ingredient: 'Ягоди мікс', quantity: 0.05 },
+  ],
+  'Шоколадний фондан': [
+    { ingredient: 'Шоколад чорний', quantity: 0.1 },
+    { ingredient: 'Масло вершкове', quantity: 0.05 },
+    { ingredient: 'Яйця', quantity: 2 },
+    { ingredient: 'Цукор', quantity: 0.04 },
+    { ingredient: 'Борошно', quantity: 0.03 },
+    { ingredient: 'Какао', quantity: 0.02 },
+  ],
+  // Drinks
+  'Капучіно': [
+    { ingredient: 'Кава зерна', quantity: 0.02 },
+    { ingredient: 'Молоко', quantity: 0.15 },
+  ],
+  'Латте': [
+    { ingredient: 'Кава зерна', quantity: 0.02 },
+    { ingredient: 'Молоко', quantity: 0.25 },
+  ],
+  'Американо': [
+    { ingredient: 'Кава зерна', quantity: 0.02 },
+  ],
+  'Свіжий сік': [
+    { ingredient: 'Апельсини', quantity: 0.3 },
+  ],
+  'Чай': [
+    { ingredient: 'Чай асорті', quantity: 0.005 },
+  ],
+  'Лимонад домашній': [
+    { ingredient: 'Лимон', quantity: 0.1 },
+    { ingredient: 'Цукор', quantity: 0.05 },
+  ],
+  'Смузі ягідний': [
+    { ingredient: 'Ягоди мікс', quantity: 0.15 },
+    { ingredient: 'Молоко', quantity: 0.15 },
+    { ingredient: 'Банани', quantity: 0.1 },
+    { ingredient: 'Цукор', quantity: 0.02 },
+  ],
+};
+
 const supplierNames = [
   'ТОВ "Фреш Продукт"', 'ПП "М\'ясний двір"', 'ФОП Коваленко', 'ТОВ "Молочна ферма"',
   'ПП "Овочі та фрукти"', 'ТОВ "Seafood Ukraine"', 'ФОП Мельник', 'ТОВ "Бейкер Хаус"',
@@ -429,6 +689,8 @@ async function seed() {
     title: ing.title,
     unit: ing.unit,
     stock: ing.stock,
+    minStockLevel: ing.minStockLevel,
+    costPerUnit: ing.costPerUnit,
     isAllergic: ing.isAllergic,
     created: new Date(),
     updated: new Date(),
@@ -462,17 +724,25 @@ async function seed() {
   console.log('\n🔗 Creating dish-ingredient relations...');
   const dishIngredients: any[] = [];
   for (const dish of dishes) {
-    const numIngredients = randomInt(3, 7);
-    const shuffledIngredients = [...ingredients].sort(() => Math.random() - 0.5).slice(0, numIngredients);
-    for (const ing of shuffledIngredients) {
-      dishIngredients.push({
-        _id: new Types.ObjectId(),
-        dish: dish._id,
-        ingredient: ing._id,
-        quantity: randomFloat(0.05, 0.5),
-        created: new Date(),
-        updated: new Date(),
-      });
+    const mapping = dishIngredientsMapping[dish.title];
+    if (mapping) {
+      // We use logical ingredients from mapping
+      for (const item of mapping) {
+        const ingredient = ingredients.find((ing) => ing.title === item.ingredient);
+        if (ingredient) {
+          dishIngredients.push({
+            _id: new Types.ObjectId(),
+            dish: dish._id,
+            ingredient: ingredient._id,
+            quantity: item.quantity,
+            created: new Date(),
+            updated: new Date(),
+          });
+        }
+      }
+    } else {
+      // Fallback для страв без маппінгу (не повинно статися)
+      console.warn(`   Warning: No ingredient mapping for dish "${dish.title}"`);
     }
   }
 
