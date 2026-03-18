@@ -20,7 +20,10 @@ export class DishActions {
       });
 
       const populatedDish = await this.DishModel.findById(dish._id).populate('menu').exec();
-      return populatedDish!;
+      if (!populatedDish) {
+        throw new NotFoundException(`Dish with id ${dish._id} not found after creation`);
+      }
+      return populatedDish;
     } catch (error) {
       throw new InternalServerErrorException(
         {

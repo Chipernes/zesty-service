@@ -45,6 +45,8 @@ import { StaffActions } from './staff/staff.actions';
 import { Staff, StaffSchema } from './staff/staff.entity';
 import { StaffResolver } from './staff/staff.resolver';
 import { StaffService } from './staff/staff.service';
+import { StockResolver } from './stock/stock.resolver';
+import { StockService } from './stock/stock.service';
 import { TableActions } from './table/table.actions';
 import { Table, TableSchema } from './table/table.entity';
 import { TableResolver } from './table/table.resolver';
@@ -53,8 +55,6 @@ import { UserActions } from './user/user.actions';
 import { User, UserSchema } from './user/user.entity';
 import { UserResolver } from './user/user.resolver';
 import { UserService } from './user/user.service';
-import { StockResolver } from './stock/stock.resolver';
-import { StockService } from './stock/stock.service';
 
 @Module({
   imports: [

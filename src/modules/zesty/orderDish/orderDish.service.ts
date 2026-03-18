@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { OrderDishStatus, TableSection } from '../../../basics/enums/common.enums';
+import { Dish } from '../dish/dish.entity';
+import { StockService } from '../stock/stock.service';
 import { OrderDishActions } from './orderDish.actions';
 import { OrderDish } from './orderDish.entity';
 import { CreateOrderDishInput, UpdateOrderDishInput } from './orderDish.inputs';
-import { StockService } from '../stock/stock.service';
-import { Dish } from '../dish/dish.entity';
 
 @Injectable()
 export class OrderDishService {

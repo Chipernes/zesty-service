@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ObjectType, Field } from '@nestjs/graphql';
 import { DishIngredientService } from '../dishIngredient/dishIngredient.service';
-import { IngredientService } from '../ingredient/ingredient.service';
 import { Ingredient } from '../ingredient/ingredient.entity';
+import { IngredientService } from '../ingredient/ingredient.service';
 
 @ObjectType()
 export class MissingIngredient {
@@ -40,19 +40,19 @@ export class StockService {
 
   async checkDishAvailability(dishId: string): Promise<DishAvailability> {
     const dishIngredients = await this.dishIngredientService.findByDishId(dishId);
-    const missingIngredients: MissingIngredient[] = [];
 
-    for (const di of dishIngredients) {
-      const ingredient = di.ingredient as unknown as Ingredient;
-      if (ingredient.stock < di.quantity) {
-        missingIngredients.push({
-          ingredientId: ingredient._id.toString(),
-          ingredientTitle: ingredient.title,
-          required: di.quantity,
-          available: ingredient.stock,
-        });
-      }
-    }
+    const missingIngredients: MissingIngredient[] = dishIngredients
+      .map((di) => {
+        const ingredient = di.ingredient as unknown as Ingredient;
+        return { ingredient, di };
+      })
+      .filter(({ ingredient, di }) => ingredient.stock < di.quantity)
+      .map(({ ingredient, di }) => ({
+        ingredientId: ingredient._id.toString(),
+        ingredientTitle: ingredient.title,
+        required: di.quantity,
+        available: ingredient.stock,
+      }));
 
     return {
       dishId,
@@ -62,23 +62,21 @@ export class StockService {
   }
 
   async checkMultipleDishesAvailability(dishIds: string[]): Promise<DishAvailability[]> {
-    const results: DishAvailability[] = [];
-
-    for (const dishId of dishIds) {
-      const availability = await this.checkDishAvailability(dishId);
-      results.push(availability);
-    }
-
+    const results = await Promise.all(
+      dishIds.map((dishId) => this.checkDishAvailability(dishId)),
+    );
     return results;
   }
 
-  async deductIngredientsForDish(dishId: string, quantity: number = 1): Promise<void> {
+  async deductIngredientsForDish(dishId: string, quantity = 1): Promise<void> {
     const dishIngredients = await this.dishIngredientService.findByDishId(dishId);
 
-    for (const di of dishIngredients) {
-      const ingredient = di.ingredient as unknown as Ingredient;
-      const amountToDeduct = di.quantity * quantity;
-      await this.ingredientService.deductStock(ingredient._id.toString(), amountToDeduct);
-    }
+    await Promise.all(
+      dishIngredients.map((di) => {
+        const ingredient = di.ingredient as unknown as Ingredient;
+        const amountToDeduct = di.quantity * quantity;
+        return this.ingredientService.deductStock(ingredient._id.toString(), amountToDeduct);
+      }),
+    );
   }
 }

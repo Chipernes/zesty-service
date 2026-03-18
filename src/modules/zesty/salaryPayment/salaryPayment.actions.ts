@@ -180,7 +180,10 @@ export class SalaryPaymentActions {
         { new: true },
       ).populate('staff').exec();
 
-      return updatedSalaryPayment!;
+      if (!updatedSalaryPayment) {
+        throw new NotFoundException(`Salary payment with id ${id} not found`);
+      }
+      return updatedSalaryPayment;
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
