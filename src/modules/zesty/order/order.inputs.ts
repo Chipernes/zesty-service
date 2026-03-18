@@ -1,5 +1,5 @@
 import { InputType, Field, PartialType } from '@nestjs/graphql';
-import { IsEnum, IsNumber, IsString } from 'class-validator';
+import { IsArray, IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 import { OrderPaymentMethod, OrderStatus } from '../../../basics/enums/common.enums';
 
 @InputType()
@@ -31,3 +31,18 @@ export class CreateOrderInput {
 
 @InputType()
 export class UpdateOrderInput extends PartialType(CreateOrderInput) {}
+
+@InputType()
+export class OrderFilterInput {
+  @IsOptional()
+  @IsArray()
+  @IsEnum(OrderStatus, { each: true })
+  @Field(() => [OrderStatus], { nullable: true })
+    statuses?: OrderStatus[];
+
+  @IsOptional()
+  @IsArray()
+  @IsEnum(OrderStatus, { each: true })
+  @Field(() => [OrderStatus], { nullable: true })
+    excludeStatuses?: OrderStatus[];
+}

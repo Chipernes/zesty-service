@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { PaginationInput } from '../../../basics/types/pagination.types';
 import { ExpenseActions } from './expense.actions';
 import { Expense } from './expense.entity';
 import { CreateExpenseInput, UpdateExpenseInput, ExpenseFilterInput } from './expense.inputs';
+import { PaginatedExpenseResponse } from './expense.pagination';
 
 @Injectable()
 export class ExpenseService {
@@ -17,6 +19,13 @@ export class ExpenseService {
   async findAll(filter?: ExpenseFilterInput): Promise<Expense[]> {
     const allExpenses = await this.actions.findAllExpenses(filter);
     return allExpenses;
+  }
+
+  async findAllPaginated(
+    filter: ExpenseFilterInput | undefined,
+    pagination: PaginationInput,
+  ): Promise<PaginatedExpenseResponse> {
+    return this.actions.findAllExpensesPaginated(filter, pagination);
   }
 
   async findOne(id: string): Promise<Expense> {

@@ -1,9 +1,11 @@
 import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { createPaginationMeta, PaginationInput } from '../../../basics/types/pagination.types';
 import { OrderDish } from '../orderDish/orderDish.entity';
 import { Order } from './order.entity';
-import { CreateOrderInput, UpdateOrderInput } from './order.inputs';
+import { CreateOrderInput, OrderFilterInput, UpdateOrderInput } from './order.inputs';
+import { PaginatedOrderResponse } from './order.pagination';
 
 @Injectable()
 export class OrderActions {
@@ -133,6 +135,43 @@ export class OrderActions {
         'updateOrderById',
       );
     }
+  }
+
+  async findAllOrdersPaginated(
+    filter?: OrderFilterInput,
+    pagination?: PaginationInput,
+  ): Promise<PaginatedOrderResponse> {
+    const page = pagination?.page ?? 1;
+    const limit = pagination?.limit ?? 20;
+    const skip = (page - 1) * limit;
+
+    const query: Record<string, unknown> = {};
+
+    if (filter?.statuses && filter.statuses.length > 0) {
+      query.status = { $in: filter.statuses };
+    }
+
+    if (filter?.excludeStatuses && filter.excludeStatuses.length > 0) {
+      query.status = { ...query.status as object, $nin: filter.excludeStatuses };
+    }
+
+    const [items, total] = await Promise.all([
+      this.orderModel
+        .find(query)
+        .populate('staff', '_id firstName lastName role')
+        .populate('table', '_id number name seats status section')
+        .sort({ created: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean()
+        .exec(),
+      this.orderModel.countDocuments(query),
+    ]);
+
+    return {
+      items: items as Order[],
+      meta: createPaginationMeta(total, page, limit),
+    };
   }
 
   async removeOrderById(id: string): Promise<Order> {
