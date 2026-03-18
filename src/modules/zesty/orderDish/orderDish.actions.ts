@@ -171,7 +171,10 @@ export class OrderDishActions {
       .exec();
 
     if (section) {
-      return orderDishes.filter((orderDish: any) => orderDish.order?.table?.section === section);
+      return orderDishes.filter((orderDish) => {
+        const order = orderDish.order as { table?: { section?: string } } | undefined;
+        return order?.table?.section === section;
+      });
     }
 
     return orderDishes;

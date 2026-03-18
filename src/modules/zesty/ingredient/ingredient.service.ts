@@ -33,4 +33,24 @@ export class IngredientService {
     const removedIngredient = await this.actions.removeIngredientById(id);
     return removedIngredient;
   }
+
+  async findLowStock(): Promise<Ingredient[]> {
+    const lowStockIngredients = await this.actions.findLowStockIngredients();
+    return lowStockIngredients;
+  }
+
+  async updateStock(id: string, quantity: number): Promise<Ingredient> {
+    const updatedIngredient = await this.actions.updateStock(id, quantity);
+    return updatedIngredient;
+  }
+
+  async deductStock(id: string, quantity: number): Promise<Ingredient> {
+    const updatedIngredient = await this.actions.deductStock(id, quantity);
+    return updatedIngredient;
+  }
+
+  async findByIds(ids: string[]): Promise<Ingredient[]> {
+    const ingredients = await this.actions.findIngredientsByIds(ids);
+    return ingredients;
+  }
 }

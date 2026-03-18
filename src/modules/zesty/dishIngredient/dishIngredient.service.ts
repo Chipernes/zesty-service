@@ -33,4 +33,14 @@ export class DishIngredientService {
     const removedDishIngredient = await this.actions.removeDishIngredientById(id);
     return removedDishIngredient;
   }
+
+  async findByDishId(dishId: string): Promise<DishIngredient[]> {
+    const dishIngredients = await this.actions.findByDishId(dishId);
+    return dishIngredients;
+  }
+
+  async findByDishIds(dishIds: string[]): Promise<DishIngredient[]> {
+    const dishIngredients = await this.actions.findByDishIds(dishIds);
+    return dishIngredients;
+  }
 }

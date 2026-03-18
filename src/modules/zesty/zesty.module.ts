@@ -45,6 +45,8 @@ import { StaffActions } from './staff/staff.actions';
 import { Staff, StaffSchema } from './staff/staff.entity';
 import { StaffResolver } from './staff/staff.resolver';
 import { StaffService } from './staff/staff.service';
+import { StockResolver } from './stock/stock.resolver';
+import { StockService } from './stock/stock.service';
 import { TableActions } from './table/table.actions';
 import { Table, TableSchema } from './table/table.entity';
 import { TableResolver } from './table/table.resolver';
@@ -211,6 +213,7 @@ import { UserService } from './user/user.service';
     ExpenseResolver, ExpenseService, ExpenseActions,
     SalaryPaymentResolver, SalaryPaymentService, SalaryPaymentActions,
     FinancialReportResolver, FinancialReportService,
+    StockResolver, StockService,
   ],
   exports: [UserService],
 })

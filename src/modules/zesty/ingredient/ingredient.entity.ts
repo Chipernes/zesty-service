@@ -27,6 +27,14 @@ export class Ingredient extends Document {
   @Field((_type) => Float)
     stock: number;
 
+  @Prop({ required: false, default: 0 })
+  @Field((_type) => Float)
+    minStockLevel: number;
+
+  @Prop({ required: false, default: 0 })
+  @Field((_type) => Float)
+    costPerUnit: number;
+
   @Prop({ required: true })
   @Field((_type) => Boolean)
     isAllergic: boolean;
