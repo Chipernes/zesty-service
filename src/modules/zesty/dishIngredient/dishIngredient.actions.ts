@@ -131,4 +131,22 @@ export class DishIngredientActions {
 
     return deletedDishIngredient;
   }
+
+  async findByDishId(dishId: string): Promise<DishIngredient[]> {
+    const dishIngredients = await this.dishIngredientModel
+      .find({ dish: dishId })
+      .populate('ingredient')
+      .exec();
+
+    return dishIngredients || [];
+  }
+
+  async findByDishIds(dishIds: string[]): Promise<DishIngredient[]> {
+    const dishIngredients = await this.dishIngredientModel
+      .find({ dish: { $in: dishIds } })
+      .populate('ingredient')
+      .exec();
+
+    return dishIngredients || [];
+  }
 }
