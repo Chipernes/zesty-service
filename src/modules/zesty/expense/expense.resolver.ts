@@ -1,11 +1,13 @@
 import { UseGuards } from '@nestjs/common';
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
 import { UserRole } from '../../../basics/enums/common.enums';
+import { PaginationInput } from '../../../basics/types/pagination.types';
 import { Roles } from '../../auth/decorators/roles.decorator';
 import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
 import { RolesGuard } from '../../auth/guards/roles/roles.guard';
 import { Expense } from './expense.entity';
 import { CreateExpenseInput, UpdateExpenseInput, ExpenseFilterInput } from './expense.inputs';
+import { PaginatedExpenseResponse } from './expense.pagination';
 import { ExpenseService } from './expense.service';
 
 @Resolver(() => Expense)
@@ -28,6 +30,16 @@ export class ExpenseResolver {
     @Args('filter', { nullable: true }) filter?: ExpenseFilterInput,
   ): Promise<Expense[]> {
     return this.expenseService.findAll(filter);
+  }
+
+  @Query(() => PaginatedExpenseResponse)
+  @UseGuards(GqlJwtGuard, RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
+  findAllExpensesPaginated(
+    @Args('filter', { nullable: true }) filter?: ExpenseFilterInput,
+      @Args('pagination', { nullable: true }) pagination?: PaginationInput,
+  ): Promise<PaginatedExpenseResponse> {
+    return this.expenseService.findAllPaginated(filter, pagination || { page: 1, limit: 20 });
   }
 
   @Query(() => Expense)

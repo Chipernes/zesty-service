@@ -35,9 +35,9 @@ export class Table extends Document {
   @Field((_type) => TableStatus)
     status: TableStatus;
 
-  @Prop({ required: true })
-  @Field((_type) => String)
-    assignedWaiterId: ObjectId;
+  @Prop({ required: false })
+  @Field((_type) => String, { nullable: true })
+    assignedWaiterId?: ObjectId;
 
   @Prop(() => Date)
   @Field(() => GraphQLISODateTime)

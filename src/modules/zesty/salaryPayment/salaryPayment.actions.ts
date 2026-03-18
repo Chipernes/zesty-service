@@ -2,8 +2,10 @@ import { Injectable, InternalServerErrorException, NotFoundException } from '@ne
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { PaymentStatus } from '../../../basics/enums/common.enums';
+import { createPaginationMeta, PaginationInput } from '../../../basics/types/pagination.types';
 import { SalaryPayment } from './salaryPayment.entity';
 import { CreateSalaryPaymentInput, UpdateSalaryPaymentInput, SalaryPaymentFilterInput } from './salaryPayment.inputs';
+import { PaginatedSalaryPaymentResponse } from './salaryPayment.pagination';
 
 @Injectable()
 export class SalaryPaymentActions {
@@ -71,6 +73,50 @@ export class SalaryPaymentActions {
       .exec();
 
     return salaryPaymentList || [];
+  }
+
+  async findAllSalaryPaymentsPaginated(
+    filter: SalaryPaymentFilterInput | undefined,
+    pagination: PaginationInput,
+  ): Promise<PaginatedSalaryPaymentResponse> {
+    const { page = 1, limit = 20 } = pagination;
+    const skip = (page - 1) * limit;
+
+    const query: Record<string, unknown> = {};
+
+    if (filter?.staffId) {
+      query.staff = filter.staffId;
+    }
+
+    if (filter?.status) {
+      query.status = filter.status;
+    }
+
+    if (filter?.periodFrom || filter?.periodTo) {
+      query.periodStart = {};
+      if (filter.periodFrom) {
+        (query.periodStart as Record<string, Date>).$gte = filter.periodFrom;
+      }
+      if (filter.periodTo) {
+        (query.periodStart as Record<string, Date>).$lte = filter.periodTo;
+      }
+    }
+
+    const [items, total] = await Promise.all([
+      this.salaryPaymentModel
+        .find(query)
+        .populate('staff')
+        .sort({ periodStart: -1 })
+        .skip(skip)
+        .limit(limit)
+        .exec(),
+      this.salaryPaymentModel.countDocuments(query).exec(),
+    ]);
+
+    return {
+      items: items || [],
+      meta: createPaginationMeta(total, page, limit),
+    };
   }
 
   async findSalaryPaymentById(id: string): Promise<SalaryPayment> {

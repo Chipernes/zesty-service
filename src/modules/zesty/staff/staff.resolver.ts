@@ -1,6 +1,8 @@
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { PaginationInput } from '../../../basics/types/pagination.types';
 import { Staff } from './staff.entity';
 import { CreateStaffInput, UpdateStaffInput } from './staff.inputs';
+import { PaginatedStaffResponse } from './staff.pagination';
 import { StaffService } from './staff.service';
 
 @Resolver(() => Staff)
@@ -17,6 +19,13 @@ export class StaffResolver {
   @Query(() => [Staff])
   findAllStaff(): Promise<Staff[]> {
     return this.staffService.findAll();
+  }
+
+  @Query(() => PaginatedStaffResponse)
+  findAllStaffPaginated(
+    @Args('pagination', { nullable: true }) pagination?: PaginationInput,
+  ): Promise<PaginatedStaffResponse> {
+    return this.staffService.findAllPaginated(pagination || { page: 1, limit: 20 });
   }
 
   @Query(() => Staff)
