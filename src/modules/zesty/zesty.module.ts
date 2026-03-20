@@ -3,6 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { MongooseModule, getConnectionToken } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
 import AutoIncrementFactory from 'mongoose-sequence';
+import { AIAnalyticsResolver } from './aiAnalytics/aiAnalytics.resolver';
+import { AIAnalyticsService } from './aiAnalytics/aiAnalytics.service';
 import { DishActions } from './dish/dish.actions';
 import { Dish, DishSchema } from './dish/dish.entity';
 import { DishResolver } from './dish/dish.resolver';
@@ -214,6 +216,7 @@ import { UserService } from './user/user.service';
     SalaryPaymentResolver, SalaryPaymentService, SalaryPaymentActions,
     FinancialReportResolver, FinancialReportService,
     StockResolver, StockService,
+    AIAnalyticsResolver, AIAnalyticsService,
   ],
   exports: [UserService],
 })
