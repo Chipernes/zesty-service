@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from './modules/auth/auth.module';
+import { UploadModule } from './modules/upload/upload.module';
 import { ZestyModule } from './modules/zesty/zesty.module';
 
 @Module({
@@ -31,6 +32,7 @@ import { ZestyModule } from './modules/zesty/zesty.module';
     }),
     ZestyModule,
     AuthModule,
+    UploadModule,
   ],
 })
 export class AppModule {}
