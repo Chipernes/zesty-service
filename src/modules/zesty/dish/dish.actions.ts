@@ -134,4 +134,26 @@ export class DishActions {
 
     return deletedDish;
   }
+
+  async incrementLikes(id: string): Promise<Dish> {
+    const updatedDish = await this.DishModel.findOneAndUpdate(
+      { _id: id },
+      { $inc: { likes: 1 } },
+      { new: true },
+    ).populate('menu').exec();
+
+    if (!updatedDish) {
+      throw new NotFoundException(
+        {
+          code: 204,
+          message: `Unable to find any dish by id: ${id}`,
+          name: 'incrementLikes',
+          params: id,
+        },
+        'incrementLikes',
+      );
+    }
+
+    return updatedDish;
+  }
 }
