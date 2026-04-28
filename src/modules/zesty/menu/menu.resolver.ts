@@ -1,7 +1,4 @@
-import { UseGuards } from '@nestjs/common';
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
-import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
-import { RolesGuard } from '../../auth/guards/roles/roles.guard';
 import { Menu } from './menu.entity';
 import { CreateMenuInput, UpdateMenuInput } from './menu.inputs';
 import { MenuService } from './menu.service';
@@ -17,9 +14,6 @@ export class MenuResolver {
     return this.menuService.create(createMenuInput);
   }
 
-  // @Roles(UserRole.ADMINISTRATION, UserRole.ADMIN)
-  @UseGuards(RolesGuard)
-  @UseGuards(GqlJwtGuard)
   @Query(() => [Menu])
   findAllMenus(): Promise<Menu[]> {
     return this.menuService.findAll();

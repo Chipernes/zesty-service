@@ -1,5 +1,5 @@
-import { InputType, Field, PartialType, Float } from '@nestjs/graphql';
-import { IsString, IsEnum, IsNumber, IsOptional } from 'class-validator';
+import { InputType, Field, PartialType, Float, Int } from '@nestjs/graphql';
+import { IsString, IsEnum, IsNumber, IsOptional, IsArray } from 'class-validator';
 import { DishStatus } from '../../../basics/enums/common.enums';
 
 @InputType()
@@ -32,6 +32,26 @@ export class CreateDishInput {
   @IsEnum(DishStatus)
   @Field(() => DishStatus)
     status: DishStatus;
+
+  @IsOptional()
+  @IsNumber()
+  @Field(() => Int, { nullable: true })
+    weight?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Field(() => Int, { nullable: true })
+    calories?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Field(() => Int, { nullable: true })
+    preparationTime?: number;
+
+  @IsOptional()
+  @IsArray()
+  @Field(() => [String], { nullable: true })
+    allergens?: string[];
 }
 
 @InputType()

@@ -40,4 +40,11 @@ export class DishResolver {
   ): Promise<Dish> {
     return this.dishService.remove(id);
   }
+
+  @Mutation(() => Dish)
+  likeDish(
+    @Args('id', { type: () => String }) id: string,
+  ): Promise<Dish> {
+    return this.dishService.incrementLikes(id);
+  }
 }

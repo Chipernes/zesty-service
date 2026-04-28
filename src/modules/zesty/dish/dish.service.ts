@@ -33,4 +33,9 @@ export class DishService {
     const dish = await this.actions.removeDishById(id);
     return dish;
   }
+
+  async incrementLikes(id: string): Promise<Dish> {
+    const dish = await this.actions.incrementLikes(id);
+    return dish;
+  }
 }
