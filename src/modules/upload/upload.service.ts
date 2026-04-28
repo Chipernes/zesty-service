@@ -1,11 +1,13 @@
+import { ImageKit } from '@imagekit/nodejs';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ImageKit } from '@imagekit/nodejs';
 
 @Injectable()
 export class UploadService {
   private imagekit: ImageKit;
+
   private publicKey: string;
+
   private urlEndpoint: string;
 
   constructor(private configService: ConfigService) {
@@ -26,7 +28,7 @@ export class UploadService {
     };
   }
 
-  async uploadFile(file: Buffer, fileName: string, folder: string = 'dishes') {
+  async uploadFile(file: Buffer, fileName: string, folder = 'dishes') {
     const result = await this.imagekit.files.upload({
       file: file.toString('base64'),
       fileName,
