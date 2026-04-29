@@ -62,8 +62,8 @@ export class CreateSemiFinishedProductInput {
     recipe?: RecipeItemInput[];
 
   @IsOptional()
-  @IsInt()
-  @Field(() => Int, { nullable: true })
+  @IsNumber()
+  @Field(() => Float, { nullable: true })
     outputQuantity?: number;
 
   @IsOptional()

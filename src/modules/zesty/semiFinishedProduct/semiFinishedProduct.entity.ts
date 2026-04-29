@@ -1,4 +1,4 @@
-import { Field, Float, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+import { Field, Float, GraphQLISODateTime, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ObjectId } from 'mongodb';
 import mongoose, { Document } from 'mongoose';
@@ -63,7 +63,7 @@ export class SemiFinishedProduct extends Document {
     recipe: RecipeItem[];
 
   @Prop({ required: false, default: 1 })
-  @Field(() => Int)
+  @Field(() => Float)
     outputQuantity: number;
 
   @Prop({ required: false })
