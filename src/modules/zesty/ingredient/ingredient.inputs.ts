@@ -42,6 +42,31 @@ export class CreateIngredientInput {
   @IsOptional()
   @IsDate()
   @Field(() => Date, { nullable: true })
+    receivedDate?: Date;
+
+  @IsOptional()
+  @IsDate()
+  @Field(() => Date, { nullable: true })
+    expiryDate?: Date;
+
+  @IsOptional()
+  @IsString()
+  @Field(() => String, { nullable: true })
+    storageConditions?: string;
+
+  @IsOptional()
+  @IsString()
+  @Field(() => String, { nullable: true })
+    supplier?: string;
+
+  @IsOptional()
+  @IsString()
+  @Field(() => String, { nullable: true })
+    batchNote?: string;
+
+  @IsOptional()
+  @IsDate()
+  @Field(() => Date, { nullable: true })
     created?: Date;
 
   @IsOptional()

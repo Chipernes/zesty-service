@@ -43,6 +43,26 @@ export class Ingredient extends Document {
   @Field((_type) => String, { nullable: true })
     photo: string;
 
+  @Prop({ required: false })
+  @Field(() => GraphQLISODateTime, { nullable: true })
+    receivedDate: Date;
+
+  @Prop({ required: false })
+  @Field(() => GraphQLISODateTime, { nullable: true })
+    expiryDate: Date;
+
+  @Prop({ required: false })
+  @Field((_type) => String, { nullable: true })
+    storageConditions: string;
+
+  @Prop({ required: false })
+  @Field((_type) => String, { nullable: true })
+    supplier: string;
+
+  @Prop({ required: false })
+  @Field((_type) => String, { nullable: true })
+    batchNote: string;
+
   @Prop(() => Date)
   @Field(() => GraphQLISODateTime)
     created: Date;
