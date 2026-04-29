@@ -26,7 +26,7 @@ export class SemiFinishedProductActions {
   }
 
   async findSemiFinishedProductById(id: string): Promise<SemiFinishedProduct> {
-    return this.semiFinishedProductModel.findById(id).exec();
+    return this.semiFinishedProductModel.findById(id).exec() as Promise<SemiFinishedProduct>;
   }
 
   async updateSemiFinishedProductById(
@@ -39,11 +39,11 @@ export class SemiFinishedProductActions {
         { ...updateInput, updated: new Date() },
         { new: true },
       )
-      .exec();
+      .exec() as Promise<SemiFinishedProduct>;
   }
 
   async removeSemiFinishedProductById(id: string): Promise<SemiFinishedProduct> {
-    return this.semiFinishedProductModel.findByIdAndDelete(id).exec();
+    return this.semiFinishedProductModel.findByIdAndDelete(id).exec() as Promise<SemiFinishedProduct>;
   }
 
   async updateStock(id: string, quantity: number): Promise<SemiFinishedProduct> {
@@ -53,7 +53,7 @@ export class SemiFinishedProductActions {
         { stock: quantity, updated: new Date() },
         { new: true },
       )
-      .exec();
+      .exec() as Promise<SemiFinishedProduct>;
   }
 
   async incrementStock(id: string, quantity: number): Promise<SemiFinishedProduct> {
@@ -63,7 +63,7 @@ export class SemiFinishedProductActions {
         { $inc: { stock: quantity }, updated: new Date() },
         { new: true },
       )
-      .exec();
+      .exec() as Promise<SemiFinishedProduct>;
   }
 
   async deductStock(id: string, quantity: number): Promise<SemiFinishedProduct> {
@@ -73,7 +73,7 @@ export class SemiFinishedProductActions {
         { $inc: { stock: -quantity }, updated: new Date() },
         { new: true },
       )
-      .exec();
+      .exec() as Promise<SemiFinishedProduct>;
   }
 
   async findLowStock(): Promise<SemiFinishedProduct[]> {
