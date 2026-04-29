@@ -1,5 +1,6 @@
 import { InputType, Field, Float, PartialType } from '@nestjs/graphql';
-import { IsString, IsNumber, IsOptional, ValidateIf } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsString, IsNumber, IsOptional, ValidateIf, IsArray } from 'class-validator';
 
 @InputType()
 export class CreateDishIngredientInput {
@@ -26,3 +27,32 @@ export class CreateDishIngredientInput {
 
 @InputType()
 export class UpdateDishIngredientInput extends PartialType(CreateDishIngredientInput) {}
+
+@InputType()
+export class DishIngredientItemInput {
+  @IsOptional()
+  @IsString()
+  @Field(() => String, { nullable: true })
+    ingredient?: string;
+
+  @IsOptional()
+  @IsString()
+  @Field(() => String, { nullable: true })
+    semiFinishedProduct?: string;
+
+  @IsNumber()
+  @Field(() => Float)
+    quantity: number;
+}
+
+@InputType()
+export class SetDishIngredientsInput {
+  @IsString()
+  @Field(() => String)
+    dishId: string;
+
+  @IsArray()
+  @Type(() => DishIngredientItemInput)
+  @Field(() => [DishIngredientItemInput])
+    ingredients: DishIngredientItemInput[];
+}

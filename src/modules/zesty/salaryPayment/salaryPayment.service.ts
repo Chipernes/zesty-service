@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ExpenseCategory } from '../../../basics/enums/common.enums';
 import { PaginationInput } from '../../../basics/types/pagination.types';
-import { ExpenseService } from '../expense/expense.service';
 import { CreateExpenseInput } from '../expense/expense.inputs';
+import { ExpenseService } from '../expense/expense.service';
 import { Staff } from '../staff/staff.entity';
 import { SalaryPaymentActions } from './salaryPayment.actions';
 import { SalaryPayment } from './salaryPayment.entity';
