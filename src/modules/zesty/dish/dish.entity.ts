@@ -1,4 +1,4 @@
-import { ObjectType, Field, GraphQLISODateTime, Float } from '@nestjs/graphql';
+import { ObjectType, Field, GraphQLISODateTime, Float, Int } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ObjectId } from 'mongodb';
 import { Document, Schema as MongooseSchema } from 'mongoose';
@@ -39,6 +39,26 @@ export class Dish extends Document {
   @Prop({ enum: DishStatus, required: true })
   @Field((_type) => DishStatus)
     status: DishStatus;
+
+  @Prop({ default: 0 })
+  @Field((_type) => Int)
+    likes: number;
+
+  @Prop({ required: false })
+  @Field((_type) => Int, { nullable: true })
+    weight: number;
+
+  @Prop({ required: false })
+  @Field((_type) => Int, { nullable: true })
+    calories: number;
+
+  @Prop({ required: false })
+  @Field((_type) => Int, { nullable: true })
+    preparationTime: number;
+
+  @Prop({ type: [String], default: [] })
+  @Field((_type) => [String])
+    allergens: string[];
 
   @Prop(() => Date)
   @Field(() => GraphQLISODateTime)
