@@ -58,7 +58,7 @@ export class OrderDishService {
       const dishId = dish?._id?.toString() || (orderDish.dish as unknown as string);
       const quantity = orderDish.quantity || 1;
 
-      await this.stockService.deductIngredientsForDish(dishId, quantity);
+      await this.stockService.deductItemsForDish(dishId, quantity);
     }
 
     const updatedOrderDish = await this.actions.updateOrderDishStatus(id, status);

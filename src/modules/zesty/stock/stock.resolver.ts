@@ -1,4 +1,4 @@
-import { Resolver, Query, Args } from '@nestjs/graphql';
+import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
 import { StockService, DishAvailability } from './stock.service';
 
 @Resolver()
@@ -17,5 +17,14 @@ export class StockResolver {
     @Args('dishIds', { type: () => [String] }) dishIds: string[],
   ): Promise<DishAvailability[]> {
     return this.stockService.checkMultipleDishesAvailability(dishIds);
+  }
+
+  @Mutation(() => Boolean)
+  async deductItemsForDish(
+    @Args('dishId', { type: () => String }) dishId: string,
+      @Args('quantity', { type: () => Number, nullable: true }) quantity?: number,
+  ): Promise<boolean> {
+    await this.stockService.deductItemsForDish(dishId, quantity);
+    return true;
   }
 }

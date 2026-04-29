@@ -3,14 +3,19 @@ import { ObjectType, Field } from '@nestjs/graphql';
 import { DishIngredientService } from '../dishIngredient/dishIngredient.service';
 import { Ingredient } from '../ingredient/ingredient.entity';
 import { IngredientService } from '../ingredient/ingredient.service';
+import { SemiFinishedProduct } from '../semiFinishedProduct/semiFinishedProduct.entity';
+import { SemiFinishedProductService } from '../semiFinishedProduct/semiFinishedProduct.service';
 
 @ObjectType()
-export class MissingIngredient {
+export class MissingItem {
   @Field(() => String)
-    ingredientId: string;
+    itemId: string;
 
   @Field(() => String)
-    ingredientTitle: string;
+    itemTitle: string;
+
+  @Field(() => String)
+    itemType: 'ingredient' | 'semiFinishedProduct';
 
   @Field(() => Number)
     required: number;
@@ -27,8 +32,8 @@ export class DishAvailability {
   @Field(() => Boolean)
     isAvailable: boolean;
 
-  @Field(() => [MissingIngredient])
-    missingIngredients: MissingIngredient[];
+  @Field(() => [MissingItem])
+    missingItems: MissingItem[];
 }
 
 @Injectable()
@@ -36,28 +41,44 @@ export class StockService {
   constructor(
     private readonly dishIngredientService: DishIngredientService,
     private readonly ingredientService: IngredientService,
+    private readonly semiFinishedProductService: SemiFinishedProductService,
   ) {}
 
   async checkDishAvailability(dishId: string): Promise<DishAvailability> {
     const dishIngredients = await this.dishIngredientService.findByDishId(dishId);
 
-    const missingIngredients: MissingIngredient[] = dishIngredients
-      .map((di) => {
+    const missingItems: MissingItem[] = [];
+
+    dishIngredients.forEach((di) => {
+      if (di.semiFinishedProduct) {
+        const sfp = di.semiFinishedProduct as unknown as SemiFinishedProduct;
+        if (sfp.stock < di.quantity) {
+          missingItems.push({
+            itemId: sfp._id.toString(),
+            itemTitle: sfp.title,
+            itemType: 'semiFinishedProduct',
+            required: di.quantity,
+            available: sfp.stock,
+          });
+        }
+      } else if (di.ingredient) {
         const ingredient = di.ingredient as unknown as Ingredient;
-        return { ingredient, di };
-      })
-      .filter(({ ingredient, di }) => ingredient.stock < di.quantity)
-      .map(({ ingredient, di }) => ({
-        ingredientId: ingredient._id.toString(),
-        ingredientTitle: ingredient.title,
-        required: di.quantity,
-        available: ingredient.stock,
-      }));
+        if (ingredient.stock < di.quantity) {
+          missingItems.push({
+            itemId: ingredient._id.toString(),
+            itemTitle: ingredient.title,
+            itemType: 'ingredient',
+            required: di.quantity,
+            available: ingredient.stock,
+          });
+        }
+      }
+    });
 
     return {
       dishId,
-      isAvailable: missingIngredients.length === 0,
-      missingIngredients,
+      isAvailable: missingItems.length === 0,
+      missingItems,
     };
   }
 
@@ -68,13 +89,19 @@ export class StockService {
     return results;
   }
 
-  async deductIngredientsForDish(dishId: string, quantity = 1): Promise<void> {
+  async deductItemsForDish(dishId: string, quantity = 1): Promise<void> {
     const dishIngredients = await this.dishIngredientService.findByDishId(dishId);
 
     await Promise.all(
       dishIngredients.map((di) => {
-        const ingredient = di.ingredient as unknown as Ingredient;
         const amountToDeduct = di.quantity * quantity;
+
+        if (di.semiFinishedProduct) {
+          const sfp = di.semiFinishedProduct as unknown as SemiFinishedProduct;
+          return this.semiFinishedProductService.deductStock(sfp._id.toString(), amountToDeduct);
+        }
+
+        const ingredient = di.ingredient as unknown as Ingredient;
         return this.ingredientService.deductStock(ingredient._id.toString(), amountToDeduct);
       }),
     );
