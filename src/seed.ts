@@ -232,8 +232,9 @@ const ingredientsData = [
   { title: 'Хліб', unit: IngredientUnit.PIECE, stock: 50, minStockLevel: 15, costPerUnit: 18, isAllergic: true },
 ];
 
-// Logical connections dish-ingredients
-const dishIngredientsMapping: Record<string, { ingredient: string; quantity: number }[]> = {
+// Logical connections dish-ingredients (supports both ingredients and semi-finished products)
+type DishComponent = { ingredient?: string; semiFinishedProduct?: string; quantity: number };
+const dishIngredientsMapping: Record<string, DishComponent[]> = {
   // Breakfasts
   'Яєчня з беконом': [
     { ingredient: 'Яйця', quantity: 3 },
@@ -281,9 +282,7 @@ const dishIngredientsMapping: Record<string, { ingredient: string; quantity: num
     { ingredient: 'Салат Романо', quantity: 0.1 },
     { ingredient: 'Пармезан', quantity: 0.03 },
     { ingredient: 'Хліб', quantity: 0.5 },
-    { ingredient: 'Яйця', quantity: 1 },
-    { ingredient: 'Оливкова олія', quantity: 0.02 },
-    { ingredient: 'Часник', quantity: 0.01 },
+    { semiFinishedProduct: 'Заправка Цезар', quantity: 0.05 },
   ],
   'Грецький салат': [
     { ingredient: 'Помідори', quantity: 0.15 },
@@ -345,12 +344,9 @@ const dishIngredientsMapping: Record<string, { ingredient: string; quantity: num
     { ingredient: 'Сіль', quantity: 0.005 },
   ],
   'Курячий бульйон': [
-    { ingredient: 'Куряче філе', quantity: 0.2 },
-    { ingredient: 'Морква', quantity: 0.05 },
-    { ingredient: 'Цибуля', quantity: 0.05 },
+    { semiFinishedProduct: 'Курячий бульйон (концентрат)', quantity: 0.3 },
     { ingredient: 'Картопля', quantity: 0.08 },
-    { ingredient: 'Сіль', quantity: 0.005 },
-    { ingredient: 'Перець чорний', quantity: 2 },
+    { ingredient: 'Сіль', quantity: 0.003 },
   ],
   // Main dishes
   'Стейк Рібай': [
@@ -381,10 +377,7 @@ const dishIngredientsMapping: Record<string, { ingredient: string; quantity: num
   ],
   'Свинячі реберця BBQ': [
     { ingredient: 'Свинина', quantity: 0.4 },
-    { ingredient: 'Помідори', quantity: 0.1 },
-    { ingredient: 'Цибуля', quantity: 0.05 },
-    { ingredient: 'Часник', quantity: 0.01 },
-    { ingredient: 'Цукор', quantity: 0.02 },
+    { semiFinishedProduct: 'Соус BBQ', quantity: 0.1 },
     { ingredient: 'Сіль', quantity: 0.005 },
     { ingredient: 'Перець чорний', quantity: 3 },
   ],
@@ -417,12 +410,9 @@ const dishIngredientsMapping: Record<string, { ingredient: string; quantity: num
   ],
   'Шашлик зі свинини': [
     { ingredient: 'Свинина', quantity: 0.3 },
-    { ingredient: 'Цибуля', quantity: 0.1 },
+    { semiFinishedProduct: 'Маринад для шашлику', quantity: 0.15 },
     { ingredient: 'Помідори', quantity: 0.1 },
     { ingredient: 'Болгарський перець', quantity: 0.08 },
-    { ingredient: 'Лимон', quantity: 0.02 },
-    { ingredient: 'Сіль', quantity: 0.005 },
-    { ingredient: 'Перець чорний', quantity: 3 },
   ],
   // Desserts
   'Тірамісу': [
@@ -438,15 +428,12 @@ const dishIngredientsMapping: Record<string, { ingredient: string; quantity: num
     { ingredient: 'Вершки 33%', quantity: 0.1 },
     { ingredient: 'Яйця', quantity: 2 },
     { ingredient: 'Цукор', quantity: 0.05 },
-    { ingredient: 'Борошно', quantity: 0.05 },
-    { ingredient: 'Масло вершкове', quantity: 0.03 },
+    { semiFinishedProduct: 'Пісочне тісто', quantity: 0.15 },
   ],
   'Наполеон': [
     { ingredient: 'Борошно', quantity: 0.15 },
     { ingredient: 'Масло вершкове', quantity: 0.1 },
-    { ingredient: 'Молоко', quantity: 0.2 },
-    { ingredient: 'Яйця', quantity: 2 },
-    { ingredient: 'Цукор', quantity: 0.08 },
+    { semiFinishedProduct: 'Заварний крем', quantity: 0.2 },
   ],
   'Панна Котта': [
     { ingredient: 'Вершки 33%', quantity: 0.2 },
@@ -900,22 +887,34 @@ async function seed() {
   for (const dish of dishes) {
     const mapping = dishIngredientsMapping[dish.title];
     if (mapping) {
-      // We use logical ingredients from mapping
       for (const item of mapping) {
-        const ingredient = ingredients.find((ing) => ing.title === item.ingredient);
-        if (ingredient) {
-          dishIngredients.push({
-            _id: new Types.ObjectId(),
-            dish: dish._id,
-            ingredient: ingredient._id,
-            quantity: item.quantity,
-            created: new Date(),
-            updated: new Date(),
-          });
+        if (item.ingredient) {
+          const ingredient = ingredients.find((ing) => ing.title === item.ingredient);
+          if (ingredient) {
+            dishIngredients.push({
+              _id: new Types.ObjectId(),
+              dish: dish._id,
+              ingredient: ingredient._id,
+              quantity: item.quantity,
+              created: new Date(),
+              updated: new Date(),
+            });
+          }
+        } else if (item.semiFinishedProduct) {
+          const sfp = semiFinishedProducts.find((s) => s.title === item.semiFinishedProduct);
+          if (sfp) {
+            dishIngredients.push({
+              _id: new Types.ObjectId(),
+              dish: dish._id,
+              semiFinishedProduct: sfp._id,
+              quantity: item.quantity,
+              created: new Date(),
+              updated: new Date(),
+            });
+          }
         }
       }
     } else {
-      // Fallback для страв без маппінгу (не повинно статися)
       console.warn(`   Warning: No ingredient mapping for dish "${dish.title}"`);
     }
   }
