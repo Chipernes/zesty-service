@@ -43,6 +43,10 @@ import { SalaryPaymentActions } from './salaryPayment/salaryPayment.actions';
 import { SalaryPayment, SalaryPaymentSchema } from './salaryPayment/salaryPayment.entity';
 import { SalaryPaymentResolver } from './salaryPayment/salaryPayment.resolver';
 import { SalaryPaymentService } from './salaryPayment/salaryPayment.service';
+import { SemiFinishedProductActions } from './semiFinishedProduct/semiFinishedProduct.actions';
+import { SemiFinishedProduct, SemiFinishedProductSchema } from './semiFinishedProduct/semiFinishedProduct.entity';
+import { SemiFinishedProductResolver } from './semiFinishedProduct/semiFinishedProduct.resolver';
+import { SemiFinishedProductService } from './semiFinishedProduct/semiFinishedProduct.service';
 import { StaffActions } from './staff/staff.actions';
 import { Staff, StaffSchema } from './staff/staff.entity';
 import { StaffResolver } from './staff/staff.resolver';
@@ -148,6 +152,13 @@ import { UserService } from './user/user.service';
         },
         inject: [getConnectionToken('Database')],
       },
+      {
+        name: SemiFinishedProduct.name,
+        useFactory: async () => {
+          return SemiFinishedProductSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
     ]),
     MongooseModule.forFeature([
       {
@@ -198,6 +209,10 @@ import { UserService } from './user/user.service';
         name: SalaryPayment.name,
         schema: SalaryPaymentSchema,
       },
+      {
+        name: SemiFinishedProduct.name,
+        schema: SemiFinishedProductSchema,
+      },
     ]),
   ],
   providers: [
@@ -217,6 +232,7 @@ import { UserService } from './user/user.service';
     FinancialReportResolver, FinancialReportService,
     StockResolver, StockService,
     AIAnalyticsResolver, AIAnalyticsService,
+    SemiFinishedProductResolver, SemiFinishedProductService, SemiFinishedProductActions,
   ],
   exports: [UserService],
 })

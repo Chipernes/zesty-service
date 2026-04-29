@@ -58,7 +58,7 @@ export class OrderDishService {
       const dishId = dish?._id?.toString() || (orderDish.dish as unknown as string);
       const quantity = orderDish.quantity || 1;
 
-      await this.stockService.deductIngredientsForDish(dishId, quantity);
+      await this.stockService.deductItemsForDish(dishId, quantity);
     }
 
     const updatedOrderDish = await this.actions.updateOrderDishStatus(id, status);
@@ -66,6 +66,23 @@ export class OrderDishService {
   }
 
   async bulkUpdateStatus(ids: string[], status: OrderDishStatus): Promise<OrderDish[]> {
+    if (status === OrderDishStatus.READY) {
+      const orderDishesToUpdate = await Promise.all(
+        ids.map((id) => this.actions.findOrderDishById(id)),
+      );
+
+      await Promise.all(
+        orderDishesToUpdate
+          .filter((od) => od.status !== OrderDishStatus.READY)
+          .map((od) => {
+            const dish = od.dish as unknown as Dish;
+            const dishId = dish?._id?.toString() || (od.dish as unknown as string);
+            const quantity = od.quantity || 1;
+            return this.stockService.deductItemsForDish(dishId, quantity);
+          }),
+      );
+    }
+
     const updatedOrderDishes = await this.actions.bulkUpdateOrderDishesStatus(ids, status);
     return updatedOrderDishes;
   }
