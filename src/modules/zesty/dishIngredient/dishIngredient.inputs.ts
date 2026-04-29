@@ -1,5 +1,5 @@
 import { InputType, Field, Float, PartialType } from '@nestjs/graphql';
-import { IsString, IsNumber } from 'class-validator';
+import { IsString, IsNumber, IsOptional, ValidateIf } from 'class-validator';
 
 @InputType()
 export class CreateDishIngredientInput {
@@ -7,9 +7,17 @@ export class CreateDishIngredientInput {
   @Field(() => String)
     dish: string;
 
+  @IsOptional()
   @IsString()
-  @Field(() => String)
-    ingredient: string;
+  @ValidateIf((o) => !o.semiFinishedProduct)
+  @Field(() => String, { nullable: true })
+    ingredient?: string;
+
+  @IsOptional()
+  @IsString()
+  @ValidateIf((o) => !o.ingredient)
+  @Field(() => String, { nullable: true })
+    semiFinishedProduct?: string;
 
   @IsNumber()
   @Field(() => Float)

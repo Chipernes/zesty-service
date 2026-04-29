@@ -232,8 +232,9 @@ const ingredientsData = [
   { title: 'Хліб', unit: IngredientUnit.PIECE, stock: 50, minStockLevel: 15, costPerUnit: 18, isAllergic: true },
 ];
 
-// Logical connections dish-ingredients
-const dishIngredientsMapping: Record<string, { ingredient: string; quantity: number }[]> = {
+// Logical connections dish-ingredients (supports both ingredients and semi-finished products)
+type DishComponent = { ingredient?: string; semiFinishedProduct?: string; quantity: number };
+const dishIngredientsMapping: Record<string, DishComponent[]> = {
   // Breakfasts
   'Яєчня з беконом': [
     { ingredient: 'Яйця', quantity: 3 },
@@ -281,9 +282,7 @@ const dishIngredientsMapping: Record<string, { ingredient: string; quantity: num
     { ingredient: 'Салат Романо', quantity: 0.1 },
     { ingredient: 'Пармезан', quantity: 0.03 },
     { ingredient: 'Хліб', quantity: 0.5 },
-    { ingredient: 'Яйця', quantity: 1 },
-    { ingredient: 'Оливкова олія', quantity: 0.02 },
-    { ingredient: 'Часник', quantity: 0.01 },
+    { semiFinishedProduct: 'Заправка Цезар', quantity: 0.05 },
   ],
   'Грецький салат': [
     { ingredient: 'Помідори', quantity: 0.15 },
@@ -345,12 +344,9 @@ const dishIngredientsMapping: Record<string, { ingredient: string; quantity: num
     { ingredient: 'Сіль', quantity: 0.005 },
   ],
   'Курячий бульйон': [
-    { ingredient: 'Куряче філе', quantity: 0.2 },
-    { ingredient: 'Морква', quantity: 0.05 },
-    { ingredient: 'Цибуля', quantity: 0.05 },
+    { semiFinishedProduct: 'Курячий бульйон (концентрат)', quantity: 0.3 },
     { ingredient: 'Картопля', quantity: 0.08 },
-    { ingredient: 'Сіль', quantity: 0.005 },
-    { ingredient: 'Перець чорний', quantity: 2 },
+    { ingredient: 'Сіль', quantity: 0.003 },
   ],
   // Main dishes
   'Стейк Рібай': [
@@ -381,10 +377,7 @@ const dishIngredientsMapping: Record<string, { ingredient: string; quantity: num
   ],
   'Свинячі реберця BBQ': [
     { ingredient: 'Свинина', quantity: 0.4 },
-    { ingredient: 'Помідори', quantity: 0.1 },
-    { ingredient: 'Цибуля', quantity: 0.05 },
-    { ingredient: 'Часник', quantity: 0.01 },
-    { ingredient: 'Цукор', quantity: 0.02 },
+    { semiFinishedProduct: 'Соус BBQ', quantity: 0.1 },
     { ingredient: 'Сіль', quantity: 0.005 },
     { ingredient: 'Перець чорний', quantity: 3 },
   ],
@@ -417,12 +410,9 @@ const dishIngredientsMapping: Record<string, { ingredient: string; quantity: num
   ],
   'Шашлик зі свинини': [
     { ingredient: 'Свинина', quantity: 0.3 },
-    { ingredient: 'Цибуля', quantity: 0.1 },
+    { semiFinishedProduct: 'Маринад для шашлику', quantity: 0.15 },
     { ingredient: 'Помідори', quantity: 0.1 },
     { ingredient: 'Болгарський перець', quantity: 0.08 },
-    { ingredient: 'Лимон', quantity: 0.02 },
-    { ingredient: 'Сіль', quantity: 0.005 },
-    { ingredient: 'Перець чорний', quantity: 3 },
   ],
   // Desserts
   'Тірамісу': [
@@ -438,15 +428,12 @@ const dishIngredientsMapping: Record<string, { ingredient: string; quantity: num
     { ingredient: 'Вершки 33%', quantity: 0.1 },
     { ingredient: 'Яйця', quantity: 2 },
     { ingredient: 'Цукор', quantity: 0.05 },
-    { ingredient: 'Борошно', quantity: 0.05 },
-    { ingredient: 'Масло вершкове', quantity: 0.03 },
+    { semiFinishedProduct: 'Пісочне тісто', quantity: 0.15 },
   ],
   'Наполеон': [
     { ingredient: 'Борошно', quantity: 0.15 },
     { ingredient: 'Масло вершкове', quantity: 0.1 },
-    { ingredient: 'Молоко', quantity: 0.2 },
-    { ingredient: 'Яйця', quantity: 2 },
-    { ingredient: 'Цукор', quantity: 0.08 },
+    { semiFinishedProduct: 'Заварний крем', quantity: 0.2 },
   ],
   'Панна Котта': [
     { ingredient: 'Вершки 33%', quantity: 0.2 },
@@ -518,7 +505,7 @@ async function seed() {
 
   // Drop all collections
   console.log('\n🗑️  Clearing existing data...');
-  const collections = ['staffs', 'menus', 'dishes', 'ingredients', 'dishingredients', 'tables', 'orders', 'orderdishes', 'receipts', 'expenses', 'salarypayments', 'users'];
+  const collections = ['staffs', 'menus', 'dishes', 'ingredients', 'dishingredients', 'tables', 'orders', 'orderdishes', 'receipts', 'expenses', 'salarypayments', 'users', 'semifinishedproducts'];
   for (const col of collections) {
     try {
       await db.collection(col).drop();
@@ -684,20 +671,189 @@ async function seed() {
 
   // ============ Create Ingredients ============
   console.log('\n🥕 Creating ingredients...');
-  const ingredients: any[] = ingredientsData.map((ing) => ({
-    _id: new Types.ObjectId(),
-    title: ing.title,
-    unit: ing.unit,
-    stock: ing.stock,
-    minStockLevel: ing.minStockLevel,
-    costPerUnit: ing.costPerUnit,
-    isAllergic: ing.isAllergic,
-    created: new Date(),
-    updated: new Date(),
-  }));
+  const storageConditionsOptions = [
+    'Холодильник 2-6°C',
+    'Морозильна камера -18°C',
+    'Сухе прохолодне місце',
+    'Кімнатна температура',
+    'Темне прохолодне місце',
+  ];
+
+  const ingredients: any[] = ingredientsData.map((ing) => {
+    const receivedDate = randomDate(new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000), now);
+    const shelfLifeDays = ing.unit === IngredientUnit.PIECE ? randomInt(3, 14) : randomInt(7, 60);
+    const expiryDate = new Date(receivedDate.getTime() + shelfLifeDays * 24 * 60 * 60 * 1000);
+
+    return {
+      _id: new Types.ObjectId(),
+      title: ing.title,
+      unit: ing.unit,
+      stock: ing.stock,
+      minStockLevel: ing.minStockLevel,
+      costPerUnit: ing.costPerUnit,
+      isAllergic: ing.isAllergic,
+      receivedDate,
+      expiryDate,
+      storageConditions: randomElement(storageConditionsOptions),
+      supplier: randomElement(supplierNames),
+      batchNote: Math.random() > 0.7 ? `Партія ${randomInt(1000, 9999)}` : undefined,
+      created: new Date(),
+      updated: new Date(),
+    };
+  });
 
   await db.collection('ingredients').insertMany(ingredients);
   console.log(`   Created ${ingredients.length} ingredients`);
+
+  // ============ Create Semi-Finished Products ============
+  console.log('\n🏭 Creating semi-finished products...');
+  const semiFinishedProductsData = [
+    {
+      title: 'Заварний крем',
+      description: 'Класичний заварний крем для десертів',
+      unit: IngredientUnit.KILOGRAM,
+      outputQuantity: 1,
+      storageConditions: 'Холодильник 2-6°C, до 3 днів',
+      recipe: [
+        { ingredientTitle: 'Молоко', quantity: 0.5 },
+        { ingredientTitle: 'Яйця', quantity: 4 },
+        { ingredientTitle: 'Цукор', quantity: 0.15 },
+        { ingredientTitle: 'Борошно', quantity: 0.05 },
+        { ingredientTitle: 'Масло вершкове', quantity: 0.05 },
+      ],
+    },
+    {
+      title: 'Соус BBQ',
+      description: 'Домашній соус для м\'яса BBQ',
+      unit: IngredientUnit.LITER,
+      outputQuantity: 1,
+      storageConditions: 'Холодильник 2-6°C, до 14 днів',
+      recipe: [
+        { ingredientTitle: 'Помідори', quantity: 0.5 },
+        { ingredientTitle: 'Цукор', quantity: 0.1 },
+        { ingredientTitle: 'Цибуля', quantity: 0.1 },
+        { ingredientTitle: 'Часник', quantity: 0.02 },
+        { ingredientTitle: 'Перець чорний', quantity: 5 },
+      ],
+    },
+    {
+      title: 'Заправка Цезар',
+      description: 'Класична заправка для салату Цезар',
+      unit: IngredientUnit.LITER,
+      outputQuantity: 0.5,
+      storageConditions: 'Холодильник 2-6°C, до 7 днів',
+      recipe: [
+        { ingredientTitle: 'Яйця', quantity: 2 },
+        { ingredientTitle: 'Оливкова олія', quantity: 0.2 },
+        { ingredientTitle: 'Пармезан', quantity: 0.05 },
+        { ingredientTitle: 'Часник', quantity: 0.01 },
+        { ingredientTitle: 'Лимон', quantity: 0.03 },
+      ],
+    },
+    {
+      title: 'Курячий бульйон (концентрат)',
+      description: 'Концентрований курячий бульйон',
+      unit: IngredientUnit.LITER,
+      outputQuantity: 2,
+      storageConditions: 'Холодильник 2-6°C, до 5 днів',
+      recipe: [
+        { ingredientTitle: 'Куряче філе', quantity: 1 },
+        { ingredientTitle: 'Морква', quantity: 0.2 },
+        { ingredientTitle: 'Цибуля', quantity: 0.2 },
+        { ingredientTitle: 'Сіль', quantity: 0.02 },
+        { ingredientTitle: 'Перець чорний', quantity: 3 },
+      ],
+    },
+    {
+      title: 'Пісочне тісто',
+      description: 'Тісто для тартів та чізкейків',
+      unit: IngredientUnit.KILOGRAM,
+      outputQuantity: 1,
+      storageConditions: 'Холодильник 2-6°C, до 5 днів, або морозильник до 30 днів',
+      recipe: [
+        { ingredientTitle: 'Борошно', quantity: 0.3 },
+        { ingredientTitle: 'Масло вершкове', quantity: 0.15 },
+        { ingredientTitle: 'Яйця', quantity: 1 },
+        { ingredientTitle: 'Цукор', quantity: 0.05 },
+        { ingredientTitle: 'Сіль', quantity: 0.003 },
+      ],
+    },
+    {
+      title: 'Маринад для шашлику',
+      description: 'Класичний маринад з цибулею',
+      unit: IngredientUnit.LITER,
+      outputQuantity: 1,
+      storageConditions: 'Холодильник 2-6°C, до 3 днів',
+      recipe: [
+        { ingredientTitle: 'Цибуля', quantity: 0.3 },
+        { ingredientTitle: 'Лимон', quantity: 0.1 },
+        { ingredientTitle: 'Оливкова олія', quantity: 0.1 },
+        { ingredientTitle: 'Сіль', quantity: 0.02 },
+        { ingredientTitle: 'Перець чорний', quantity: 5 },
+      ],
+    },
+    {
+      title: 'Томатний соус',
+      description: 'Базовий томатний соус для пасти та піци',
+      unit: IngredientUnit.LITER,
+      outputQuantity: 1,
+      storageConditions: 'Холодильник 2-6°C, до 7 днів',
+      recipe: [
+        { ingredientTitle: 'Помідори', quantity: 1 },
+        { ingredientTitle: 'Цибуля', quantity: 0.1 },
+        { ingredientTitle: 'Часник', quantity: 0.02 },
+        { ingredientTitle: 'Оливкова олія', quantity: 0.05 },
+        { ingredientTitle: 'Цукор', quantity: 0.02 },
+        { ingredientTitle: 'Сіль', quantity: 0.01 },
+      ],
+    },
+    {
+      title: 'Грибний соус',
+      description: 'Вершковий грибний соус',
+      unit: IngredientUnit.LITER,
+      outputQuantity: 0.5,
+      storageConditions: 'Холодильник 2-6°C, до 3 днів',
+      recipe: [
+        { ingredientTitle: 'Гриби шампіньйони', quantity: 0.3 },
+        { ingredientTitle: 'Вершки 33%', quantity: 0.2 },
+        { ingredientTitle: 'Цибуля', quantity: 0.05 },
+        { ingredientTitle: 'Масло вершкове', quantity: 0.03 },
+        { ingredientTitle: 'Сіль', quantity: 0.005 },
+      ],
+    },
+  ];
+
+  const semiFinishedProducts: any[] = semiFinishedProductsData.map((sfp) => {
+    const productionDate = randomDate(new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000), now);
+    const shelfLifeDays = randomInt(3, 14);
+    const expiryDate = new Date(productionDate.getTime() + shelfLifeDays * 24 * 60 * 60 * 1000);
+
+    const recipe = sfp.recipe.map((item) => {
+      const ingredient = ingredients.find((ing) => ing.title === item.ingredientTitle);
+      return {
+        ingredient: ingredient?._id,
+        quantity: item.quantity,
+      };
+    }).filter((item) => item.ingredient);
+
+    return {
+      _id: new Types.ObjectId(),
+      title: sfp.title,
+      description: sfp.description,
+      unit: sfp.unit,
+      stock: randomFloat(2, 10),
+      productionDate,
+      expiryDate,
+      storageConditions: sfp.storageConditions,
+      recipe,
+      outputQuantity: sfp.outputQuantity,
+      created: new Date(),
+      updated: new Date(),
+    };
+  });
+
+  await db.collection('semifinishedproducts').insertMany(semiFinishedProducts);
+  console.log(`   Created ${semiFinishedProducts.length} semi-finished products`);
 
   // ============ Create Dishes ============
   console.log('\n🍽️  Creating dishes...');
@@ -731,22 +887,34 @@ async function seed() {
   for (const dish of dishes) {
     const mapping = dishIngredientsMapping[dish.title];
     if (mapping) {
-      // We use logical ingredients from mapping
       for (const item of mapping) {
-        const ingredient = ingredients.find((ing) => ing.title === item.ingredient);
-        if (ingredient) {
-          dishIngredients.push({
-            _id: new Types.ObjectId(),
-            dish: dish._id,
-            ingredient: ingredient._id,
-            quantity: item.quantity,
-            created: new Date(),
-            updated: new Date(),
-          });
+        if (item.ingredient) {
+          const ingredient = ingredients.find((ing) => ing.title === item.ingredient);
+          if (ingredient) {
+            dishIngredients.push({
+              _id: new Types.ObjectId(),
+              dish: dish._id,
+              ingredient: ingredient._id,
+              quantity: item.quantity,
+              created: new Date(),
+              updated: new Date(),
+            });
+          }
+        } else if (item.semiFinishedProduct) {
+          const sfp = semiFinishedProducts.find((s) => s.title === item.semiFinishedProduct);
+          if (sfp) {
+            dishIngredients.push({
+              _id: new Types.ObjectId(),
+              dish: dish._id,
+              semiFinishedProduct: sfp._id,
+              quantity: item.quantity,
+              created: new Date(),
+              updated: new Date(),
+            });
+          }
         }
       }
     } else {
-      // Fallback для страв без маппінгу (не повинно статися)
       console.warn(`   Warning: No ingredient mapping for dish "${dish.title}"`);
     }
   }
@@ -1064,6 +1232,7 @@ async function seed() {
   console.log(`   Menus: ${menus.length}`);
   console.log(`   Dishes: ${dishes.length}`);
   console.log(`   Ingredients: ${ingredients.length}`);
+  console.log(`   Semi-finished Products: ${semiFinishedProducts.length}`);
   console.log(`   Dish-Ingredients: ${dishIngredients.length}`);
   console.log(`   Orders: ${orders.length}`);
   console.log(`   Order Dishes: ${orderDishes.length}`);

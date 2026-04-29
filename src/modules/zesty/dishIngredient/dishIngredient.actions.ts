@@ -136,6 +136,7 @@ export class DishIngredientActions {
     const dishIngredients = await this.dishIngredientModel
       .find({ dish: dishId })
       .populate('ingredient')
+      .populate('semiFinishedProduct')
       .exec();
 
     return dishIngredients || [];
@@ -145,6 +146,7 @@ export class DishIngredientActions {
     const dishIngredients = await this.dishIngredientModel
       .find({ dish: { $in: dishIds } })
       .populate('ingredient')
+      .populate('semiFinishedProduct')
       .exec();
 
     return dishIngredients || [];
