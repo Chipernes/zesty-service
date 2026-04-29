@@ -220,6 +220,22 @@ export class OrderDishActions {
     }
   }
 
+  async findOrderDishesByOrderIds(orderIds: string[]): Promise<OrderDish[]> {
+    if (!orderIds || orderIds.length === 0) {
+      return [];
+    }
+
+    const orderDishes = await this.orderDishModel
+      .find({ order: { $in: orderIds } })
+      .populate('order', '_id title totalPrice status created')
+      .populate('dish', '_id title price category')
+      .populate('staff', '_id firstName lastName role')
+      .lean()
+      .exec();
+
+    return orderDishes || [];
+  }
+
   async bulkUpdateOrderDishesStatus(
     ids: string[],
     status: OrderDishStatus,

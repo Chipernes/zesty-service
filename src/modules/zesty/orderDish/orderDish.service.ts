@@ -23,6 +23,10 @@ export class OrderDishService {
     return allOrderDishes;
   }
 
+  async findByOrderIds(orderIds: string[]): Promise<OrderDish[]> {
+    return this.actions.findOrderDishesByOrderIds(orderIds);
+  }
+
   async findOne(id: string): Promise<OrderDish> {
     const orderDish = await this.actions.findOrderDishById(id);
     return orderDish;
