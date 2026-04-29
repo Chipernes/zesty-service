@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { ExpenseCategory } from '../../../basics/enums/common.enums';
 import { PaginationInput } from '../../../basics/types/pagination.types';
+import { ExpenseService } from '../expense/expense.service';
+import { CreateExpenseInput } from '../expense/expense.inputs';
+import { Staff } from '../staff/staff.entity';
 import { SalaryPaymentActions } from './salaryPayment.actions';
 import { SalaryPayment } from './salaryPayment.entity';
 import { CreateSalaryPaymentInput, UpdateSalaryPaymentInput, SalaryPaymentFilterInput } from './salaryPayment.inputs';
@@ -9,6 +13,7 @@ import { PaginatedSalaryPaymentResponse } from './salaryPayment.pagination';
 export class SalaryPaymentService {
   constructor(
     private readonly actions: SalaryPaymentActions,
+    private readonly expenseService: ExpenseService,
   ) {}
 
   async create(createInput: CreateSalaryPaymentInput): Promise<SalaryPayment> {
@@ -45,6 +50,24 @@ export class SalaryPaymentService {
 
   async markAsPaid(id: string): Promise<SalaryPayment> {
     const salaryPayment = await this.actions.markAsPaid(id);
+
+    const staff = salaryPayment.staff as Staff;
+    const staffName = staff?.firstName && staff?.lastName
+      ? `${staff.firstName} ${staff.lastName}`
+      : 'Співробітник';
+
+    const periodStart = new Date(salaryPayment.periodStart).toLocaleDateString('uk-UA');
+    const periodEnd = new Date(salaryPayment.periodEnd).toLocaleDateString('uk-UA');
+
+    const expenseInput = new CreateExpenseInput({
+      category: ExpenseCategory.SALARIES,
+      amount: salaryPayment.totalAmount,
+      description: `Зарплата: ${staffName} за період ${periodStart} - ${periodEnd}`,
+      date: salaryPayment.paidAt || new Date(),
+    });
+
+    await this.expenseService.create(expenseInput);
+
     return salaryPayment;
   }
 
