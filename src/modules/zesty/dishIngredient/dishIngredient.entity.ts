@@ -6,38 +6,6 @@ import { Dish } from '../dish/dish.entity';
 import { Ingredient } from '../ingredient/ingredient.entity';
 import { SemiFinishedProduct } from '../semiFinishedProduct/semiFinishedProduct.entity';
 
-@ObjectType('MissingItem')
-export class MissingItem {
-  @Field(() => String)
-    itemId: string;
-
-  @Field(() => String)
-    itemTitle: string;
-
-  @Field(() => String)
-    itemType: 'ingredient' | 'semiFinishedProduct';
-
-  @Field(() => Float)
-    required: number;
-
-  @Field(() => Float)
-    available: number;
-
-  @Field(() => String)
-    unit: string;
-}
-
-@ObjectType('DishAvailability')
-export class DishAvailability {
-  @Field(() => String)
-    dishId: string;
-
-  @Field(() => Boolean)
-    isAvailable: boolean;
-
-  @Field(() => [MissingItem])
-    missingItems: MissingItem[];
-}
 
 @Schema()
 @ObjectType('DishIngredient')

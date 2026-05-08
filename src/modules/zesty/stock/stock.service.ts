@@ -22,6 +22,9 @@ export class MissingItem {
 
   @Field(() => Number)
     available: number;
+
+  @Field(() => String)
+    unit: string;
 }
 
 @ObjectType()
@@ -59,6 +62,7 @@ export class StockService {
             itemType: 'semiFinishedProduct',
             required: di.quantity,
             available: sfp.stock,
+            unit: sfp.unit,
           });
         }
       } else if (di.ingredient) {
@@ -70,6 +74,7 @@ export class StockService {
             itemType: 'ingredient',
             required: di.quantity,
             available: ingredient.stock,
+            unit: ingredient.unit,
           });
         }
       }

@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { Ingredient } from '../ingredient/ingredient.entity';
 import { SemiFinishedProduct } from '../semiFinishedProduct/semiFinishedProduct.entity';
+import { MissingItem, DishAvailability } from '../stock/stock.service';
 import { DishIngredientActions } from './dishIngredient.actions';
-import { DishIngredient, DishAvailability, MissingItem } from './dishIngredient.entity';
+import { DishIngredient } from './dishIngredient.entity';
 import { CreateDishIngredientInput, UpdateDishIngredientInput, DishIngredientItemInput } from './dishIngredient.inputs';
 
 @Injectable()

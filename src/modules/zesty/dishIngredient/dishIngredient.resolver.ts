@@ -1,5 +1,6 @@
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
-import { DishIngredient, DishAvailability } from './dishIngredient.entity';
+import { DishAvailability } from '../stock/stock.service';
+import { DishIngredient } from './dishIngredient.entity';
 import { CreateDishIngredientInput, UpdateDishIngredientInput, SetDishIngredientsInput } from './dishIngredient.inputs';
 import { DishIngredientService } from './dishIngredient.service';
 
