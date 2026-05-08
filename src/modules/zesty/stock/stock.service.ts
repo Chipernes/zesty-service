@@ -1,43 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { ObjectType, Field } from '@nestjs/graphql';
 import { DishIngredientService } from '../dishIngredient/dishIngredient.service';
 import { Ingredient } from '../ingredient/ingredient.entity';
 import { IngredientService } from '../ingredient/ingredient.service';
 import { SemiFinishedProduct } from '../semiFinishedProduct/semiFinishedProduct.entity';
 import { SemiFinishedProductService } from '../semiFinishedProduct/semiFinishedProduct.service';
+import { MissingItem, DishAvailability } from './stock.types';
 
-@ObjectType()
-export class MissingItem {
-  @Field(() => String)
-    itemId: string;
-
-  @Field(() => String)
-    itemTitle: string;
-
-  @Field(() => String)
-    itemType: 'ingredient' | 'semiFinishedProduct';
-
-  @Field(() => Number)
-    required: number;
-
-  @Field(() => Number)
-    available: number;
-
-  @Field(() => String)
-    unit: string;
-}
-
-@ObjectType()
-export class DishAvailability {
-  @Field(() => String)
-    dishId: string;
-
-  @Field(() => Boolean)
-    isAvailable: boolean;
-
-  @Field(() => [MissingItem])
-    missingItems: MissingItem[];
-}
+export { MissingItem, DishAvailability };
 
 @Injectable()
 export class StockService {

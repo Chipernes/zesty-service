@@ -6,7 +6,6 @@ import { Dish } from '../dish/dish.entity';
 import { Ingredient } from '../ingredient/ingredient.entity';
 import { SemiFinishedProduct } from '../semiFinishedProduct/semiFinishedProduct.entity';
 
-
 @Schema()
 @ObjectType('DishIngredient')
 export class DishIngredient extends Document {
