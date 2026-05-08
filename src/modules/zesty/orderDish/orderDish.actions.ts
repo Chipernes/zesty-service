@@ -93,6 +93,9 @@ export class OrderDishActions {
           { ...updateOrderDishInput, updated: new Date() },
           { new: true },
         )
+        .populate('order', '_id status totalPrice created')
+        .populate('dish', '_id title price')
+        .populate('staff', '_id firstName lastName position status')
         .exec();
 
       if (!updatedOrderDish) {
@@ -191,6 +194,9 @@ export class OrderDishActions {
           { status, updated: new Date() },
           { new: true },
         )
+        .populate('order', '_id status totalPrice created')
+        .populate('dish', '_id title price')
+        .populate('staff', '_id firstName lastName position status')
         .exec();
 
       if (!updatedOrderDish) {
