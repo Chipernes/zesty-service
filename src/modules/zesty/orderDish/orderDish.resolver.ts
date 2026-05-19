@@ -20,6 +20,13 @@ export class OrderDishResolver {
     return this.orderDishService.findAll();
   }
 
+  @Query(() => [OrderDish])
+  findOrderDishesByOrderIds(
+    @Args('orderIds', { type: () => [String] }) orderIds: string[],
+  ): Promise<OrderDish[]> {
+    return this.orderDishService.findByOrderIds(orderIds);
+  }
+
   @Query(() => OrderDish)
   findOneOrderDish(
     @Args('id', { type: () => String }) id: string,

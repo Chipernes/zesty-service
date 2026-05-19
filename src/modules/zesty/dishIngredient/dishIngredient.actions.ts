@@ -151,4 +151,8 @@ export class DishIngredientActions {
 
     return dishIngredients || [];
   }
+
+  async removeByDishId(dishId: string): Promise<void> {
+    await this.dishIngredientModel.deleteMany({ dish: dishId }).exec();
+  }
 }

@@ -1,6 +1,7 @@
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { DishAvailability } from '../stock/stock.types';
 import { DishIngredient } from './dishIngredient.entity';
-import { CreateDishIngredientInput, UpdateDishIngredientInput } from './dishIngredient.inputs';
+import { CreateDishIngredientInput, UpdateDishIngredientInput, SetDishIngredientsInput } from './dishIngredient.inputs';
 import { DishIngredientService } from './dishIngredient.service';
 
 @Resolver(() => DishIngredient)
@@ -26,6 +27,21 @@ export class DishIngredientResolver {
     return this.dishIngredientService.findOne(id);
   }
 
+  @Query(() => [DishIngredient])
+  findDishIngredientsByDishId(
+    @Args('dishId', { type: () => String }) dishId: string,
+  ): Promise<DishIngredient[]> {
+    return this.dishIngredientService.findByDishId(dishId);
+  }
+
+  @Query(() => DishAvailability)
+  async checkDishAvailability(
+    @Args('dishId', { type: () => String }) dishId: string,
+      @Args('quantity', { type: () => Number, defaultValue: 1 }) quantity: number,
+  ): Promise<DishAvailability> {
+    return this.dishIngredientService.checkAvailability(dishId, quantity);
+  }
+
   @Mutation(() => DishIngredient)
   updateDishIngredient(
     @Args('id', { type: () => String }) id: string,
@@ -39,5 +55,12 @@ export class DishIngredientResolver {
     @Args('id', { type: () => String }) id: string,
   ): Promise<DishIngredient> {
     return this.dishIngredientService.remove(id);
+  }
+
+  @Mutation(() => [DishIngredient])
+  setDishIngredients(
+    @Args('input') input: SetDishIngredientsInput,
+  ): Promise<DishIngredient[]> {
+    return this.dishIngredientService.setDishIngredients(input.dishId, input.ingredients);
   }
 }
