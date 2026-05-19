@@ -20,7 +20,27 @@ export class OrderDishActions {
         updated: new Date(),
       });
 
-      return orderDish;
+      const populatedOrderDish = await this.orderDishModel
+        .findById(orderDish._id)
+        .populate({
+          path: 'order',
+          select: '_id status totalPrice created paymentMethod',
+          populate: [
+            {
+              path: 'table',
+              select: '_id name number section',
+            },
+            {
+              path: 'staff',
+              select: '_id firstName lastName position status',
+            },
+          ],
+        })
+        .populate('dish', '_id title price')
+        .populate('staff', '_id firstName lastName position status')
+        .exec();
+
+      return populatedOrderDish as OrderDish;
     } catch (error) {
       throw new InternalServerErrorException(
         {
@@ -93,6 +113,9 @@ export class OrderDishActions {
           { ...updateOrderDishInput, updated: new Date() },
           { new: true },
         )
+        .populate('order', '_id status totalPrice created')
+        .populate('dish', '_id title price')
+        .populate('staff', '_id firstName lastName position status')
         .exec();
 
       if (!updatedOrderDish) {
@@ -150,7 +173,10 @@ export class OrderDishActions {
       : [OrderDishStatus.PENDING, OrderDishStatus.COOKING, OrderDishStatus.READY];
 
     const orderDishes = await this.orderDishModel
-      .find({ status: { $in: effectiveStatuses } })
+      .find({
+        status: { $in: effectiveStatuses },
+        order: { $ne: null },
+      })
       .populate({
         path: 'order',
         select: '_id status totalPrice created paymentMethod',
@@ -170,14 +196,16 @@ export class OrderDishActions {
       .lean()
       .exec();
 
+    const validOrderDishes = orderDishes.filter((od) => od.order !== null);
+
     if (section) {
-      return orderDishes.filter((orderDish) => {
+      return validOrderDishes.filter((orderDish) => {
         const order = orderDish.order as { table?: { section?: string } } | undefined;
         return order?.table?.section === section;
       });
     }
 
-    return orderDishes;
+    return validOrderDishes;
   }
 
   async updateOrderDishStatus(
@@ -191,6 +219,9 @@ export class OrderDishActions {
           { status, updated: new Date() },
           { new: true },
         )
+        .populate('order', '_id status totalPrice created')
+        .populate('dish', '_id title price')
+        .populate('staff', '_id firstName lastName position status')
         .exec();
 
       if (!updatedOrderDish) {
@@ -218,6 +249,22 @@ export class OrderDishActions {
         'updateOrderDishStatus',
       );
     }
+  }
+
+  async findOrderDishesByOrderIds(orderIds: string[]): Promise<OrderDish[]> {
+    if (!orderIds || orderIds.length === 0) {
+      return [];
+    }
+
+    const orderDishes = await this.orderDishModel
+      .find({ order: { $in: orderIds } })
+      .populate('order', '_id title totalPrice status created')
+      .populate('dish', '_id title price category')
+      .populate('staff', '_id firstName lastName role')
+      .lean()
+      .exec();
+
+    return orderDishes || [];
   }
 
   async bulkUpdateOrderDishesStatus(

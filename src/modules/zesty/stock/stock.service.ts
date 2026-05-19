@@ -1,40 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { ObjectType, Field } from '@nestjs/graphql';
 import { DishIngredientService } from '../dishIngredient/dishIngredient.service';
 import { Ingredient } from '../ingredient/ingredient.entity';
 import { IngredientService } from '../ingredient/ingredient.service';
 import { SemiFinishedProduct } from '../semiFinishedProduct/semiFinishedProduct.entity';
 import { SemiFinishedProductService } from '../semiFinishedProduct/semiFinishedProduct.service';
+import { MissingItem, DishAvailability } from './stock.types';
 
-@ObjectType()
-export class MissingItem {
-  @Field(() => String)
-    itemId: string;
-
-  @Field(() => String)
-    itemTitle: string;
-
-  @Field(() => String)
-    itemType: 'ingredient' | 'semiFinishedProduct';
-
-  @Field(() => Number)
-    required: number;
-
-  @Field(() => Number)
-    available: number;
-}
-
-@ObjectType()
-export class DishAvailability {
-  @Field(() => String)
-    dishId: string;
-
-  @Field(() => Boolean)
-    isAvailable: boolean;
-
-  @Field(() => [MissingItem])
-    missingItems: MissingItem[];
-}
+export { MissingItem, DishAvailability };
 
 @Injectable()
 export class StockService {
@@ -59,6 +31,7 @@ export class StockService {
             itemType: 'semiFinishedProduct',
             required: di.quantity,
             available: sfp.stock,
+            unit: sfp.unit,
           });
         }
       } else if (di.ingredient) {
@@ -70,6 +43,7 @@ export class StockService {
             itemType: 'ingredient',
             required: di.quantity,
             available: ingredient.stock,
+            unit: ingredient.unit,
           });
         }
       }

@@ -1,6 +1,7 @@
 import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { OrderStatus } from '../../../basics/enums/common.enums';
 import { createPaginationMeta, PaginationInput } from '../../../basics/types/pagination.types';
 import { OrderDish } from '../orderDish/orderDish.entity';
 import { Order } from './order.entity';
@@ -84,12 +85,18 @@ export class OrderActions {
 
   async updateOrderById(id: string, updateOrderInput: UpdateOrderInput): Promise<Order> {
     try {
+      const updateData: Record<string, unknown> = {
+        ...updateOrderInput,
+        updated: new Date(),
+      };
+
+      if (updateOrderInput.status === OrderStatus.COMPLETED) {
+        updateData.completed = new Date();
+      }
+
       const updatedOrder = await this.orderModel.findOneAndUpdate(
         { _id: id },
-        {
-          ...updateOrderInput,
-          updated: new Date(),
-        },
+        updateData,
         { new: true },
       )
         .populate('staff', '_id firstName lastName role')
