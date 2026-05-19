@@ -83,6 +83,7 @@ enum ExpenseCategory {
   INGREDIENTS = 'Ingredients',
   MARKETING = 'Marketing',
   EQUIPMENT_MAINTENANCE = 'Equipment Maintenance',
+  SALARIES = 'Salaries',
   OTHER = 'Other',
 }
 
@@ -134,44 +135,44 @@ const menuTypes = [
 
 const dishesData = [
   // Сніданки
-  { title: 'Яєчня з беконом', menu: 'breakfast', price: 145, description: 'Класична яєчня з хрустким беконом', weight: 250, calories: 420, preparationTime: 10, allergens: ['Яйця'] },
-  { title: 'Омлет з овочами', menu: 'breakfast', price: 125, description: 'Пишний омлет з сезонними овочами', weight: 280, calories: 350, preparationTime: 12, allergens: ['Яйця', 'Молоко'] },
-  { title: 'Сирники з джемом', menu: 'breakfast', price: 135, description: 'Домашні сирники з ягідним джемом', weight: 200, calories: 380, preparationTime: 15, allergens: ['Молоко', 'Яйця', 'Глютен'] },
-  { title: 'Вівсянка з фруктами', menu: 'breakfast', price: 95, description: 'Вівсяна каша зі свіжими фруктами', weight: 300, calories: 280, preparationTime: 8, allergens: ['Глютен', 'Молоко'] },
-  { title: 'Тости з авокадо', menu: 'breakfast', price: 165, description: 'Хрусткі тости з авокадо та яйцем пашот', weight: 220, calories: 320, preparationTime: 10, allergens: ['Глютен', 'Яйця'] },
+  { title: 'Яєчня з беконом', menu: 'breakfast', price: 145, description: 'Класична яєчня з хрустким беконом', weight: 250, calories: 420, preparationTime: 10, allergens: ['Яйця'], photo: 'yaichnya-z-bekonom' },
+  { title: 'Омлет з овочами', menu: 'breakfast', price: 125, description: 'Пишний омлет з сезонними овочами', weight: 280, calories: 350, preparationTime: 12, allergens: ['Яйця', 'Молоко'], photo: 'omlet-z-ovochamy' },
+  { title: 'Сирники з джемом', menu: 'breakfast', price: 135, description: 'Домашні сирники з ягідним джемом', weight: 200, calories: 380, preparationTime: 15, allergens: ['Молоко', 'Яйця', 'Глютен'], photo: 'syrnyky-z-dzhemom' },
+  { title: 'Вівсянка з фруктами', menu: 'breakfast', price: 95, description: 'Вівсяна каша зі свіжими фруктами', weight: 300, calories: 280, preparationTime: 8, allergens: ['Глютен', 'Молоко'], photo: 'vivsyanka-z-fruktamy' },
+  { title: 'Тости з авокадо', menu: 'breakfast', price: 165, description: 'Хрусткі тости з авокадо та яйцем пашот', weight: 220, calories: 320, preparationTime: 10, allergens: ['Глютен', 'Яйця'], photo: 'tosty-z-avokado' },
   // Салати
-  { title: 'Цезар з куркою', menu: 'salads', price: 195, description: 'Класичний салат Цезар з курячим філе', weight: 320, calories: 450, preparationTime: 15, allergens: ['Яйця', 'Молоко', 'Глютен'] },
-  { title: 'Грецький салат', menu: 'salads', price: 165, description: 'Свіжі овочі з сиром фета', weight: 280, calories: 220, preparationTime: 10, allergens: ['Молоко'] },
-  { title: 'Салат з тунцем', menu: 'salads', price: 215, description: 'Мікс салатів з тунцем та оливками', weight: 300, calories: 340, preparationTime: 12, allergens: ['Риба', 'Яйця'] },
-  { title: 'Вітамінний салат', menu: 'salads', price: 125, description: 'Свіжі сезонні овочі з олією', weight: 250, calories: 150, preparationTime: 8, allergens: [] },
+  { title: 'Цезар з куркою', menu: 'salads', price: 195, description: 'Класичний салат Цезар з курячим філе', weight: 320, calories: 450, preparationTime: 15, allergens: ['Яйця', 'Молоко', 'Глютен'], photo: 'tsezar-z-kurkoyu' },
+  { title: 'Грецький салат', menu: 'salads', price: 165, description: 'Свіжі овочі з сиром фета', weight: 280, calories: 220, preparationTime: 10, allergens: ['Молоко'], photo: 'hretskyi-salat' },
+  { title: 'Салат з тунцем', menu: 'salads', price: 215, description: 'Мікс салатів з тунцем та оливками', weight: 300, calories: 340, preparationTime: 12, allergens: ['Риба', 'Яйця'], photo: 'salat-z-tuntsem' },
+  { title: 'Вітамінний салат', menu: 'salads', price: 125, description: 'Свіжі сезонні овочі з олією', weight: 250, calories: 150, preparationTime: 8, allergens: [], photo: 'vitaminnyi-salat' },
   // Супи
-  { title: 'Борщ український', menu: 'soups', price: 145, description: 'Традиційний борщ з пампушками', weight: 400, calories: 380, preparationTime: 20, allergens: ['Глютен'] },
-  { title: 'Крем-суп грибний', menu: 'soups', price: 135, description: 'Ніжний крем-суп з білих грибів', weight: 350, calories: 290, preparationTime: 18, allergens: ['Молоко'] },
-  { title: 'Солянка м\'ясна', menu: 'soups', price: 165, description: 'Насичена солянка з м\'ясним асорті', weight: 380, calories: 420, preparationTime: 15, allergens: [] },
-  { title: 'Курячий бульйон', menu: 'soups', price: 95, description: 'Легкий курячий бульйон з локшиною', weight: 350, calories: 180, preparationTime: 10, allergens: ['Глютен'] },
+  { title: 'Борщ український', menu: 'soups', price: 145, description: 'Традиційний борщ з пампушками', weight: 400, calories: 380, preparationTime: 20, allergens: ['Глютен'], photo: 'borshch-ukrainskyi' },
+  { title: 'Крем-суп грибний', menu: 'soups', price: 135, description: 'Ніжний крем-суп з білих грибів', weight: 350, calories: 290, preparationTime: 18, allergens: ['Молоко'], photo: 'krem-sup-hrybnyi' },
+  { title: 'Солянка м\'ясна', menu: 'soups', price: 165, description: 'Насичена солянка з м\'ясним асорті', weight: 380, calories: 420, preparationTime: 15, allergens: [], photo: 'solyanka-myasna' },
+  { title: 'Курячий бульйон', menu: 'soups', price: 95, description: 'Легкий курячий бульйон з локшиною', weight: 350, calories: 180, preparationTime: 10, allergens: ['Глютен'], photo: 'kuryachyi-bulyon' },
   // Основні страви
-  { title: 'Стейк Рібай', menu: 'main', price: 485, description: 'Соковитий стейк середньої прожарки', weight: 350, calories: 680, preparationTime: 25, allergens: [] },
-  { title: 'Лосось на грилі', menu: 'main', price: 395, description: 'Філе лосося з овочами гриль', weight: 320, calories: 520, preparationTime: 20, allergens: ['Риба'] },
-  { title: 'Курка по-київськи', menu: 'main', price: 245, description: 'Класична котлета по-київськи', weight: 280, calories: 580, preparationTime: 25, allergens: ['Яйця', 'Глютен', 'Молоко'] },
-  { title: 'Свинячі реберця BBQ', menu: 'main', price: 345, description: 'Томлені реберця в соусі BBQ', weight: 450, calories: 720, preparationTime: 35, allergens: [] },
-  { title: 'Паста Карбонара', menu: 'main', price: 195, description: 'Італійська паста з беконом та пармезаном', weight: 350, calories: 620, preparationTime: 18, allergens: ['Глютен', 'Яйця', 'Молоко'] },
-  { title: 'Рататуй', menu: 'main', price: 175, description: 'Запечені овочі по-провансальськи', weight: 320, calories: 280, preparationTime: 30, allergens: [] },
-  { title: 'Качина грудка', menu: 'main', price: 425, description: 'Качина грудка з ягідним соусом', weight: 300, calories: 540, preparationTime: 28, allergens: [] },
-  { title: 'Шашлик зі свинини', menu: 'main', price: 285, description: 'Маринований шашлик з овочами', weight: 380, calories: 560, preparationTime: 25, allergens: [] },
+  { title: 'Стейк Рібай', menu: 'main', price: 485, description: 'Соковитий стейк середньої прожарки', weight: 350, calories: 680, preparationTime: 25, allergens: [], photo: 'steik-ribai' },
+  { title: 'Лосось на грилі', menu: 'main', price: 395, description: 'Філе лосося з овочами гриль', weight: 320, calories: 520, preparationTime: 20, allergens: ['Риба'], photo: 'losos-na-hryli' },
+  { title: 'Курка по-київськи', menu: 'main', price: 245, description: 'Класична котлета по-київськи', weight: 280, calories: 580, preparationTime: 25, allergens: ['Яйця', 'Глютен', 'Молоко'], photo: 'kurka-po-kyivsky' },
+  { title: 'Свинячі реберця BBQ', menu: 'main', price: 345, description: 'Томлені реберця в соусі BBQ', weight: 450, calories: 720, preparationTime: 35, allergens: [], photo: 'svynyachi-rebertsia-bbq' },
+  { title: 'Паста Карбонара', menu: 'main', price: 195, description: 'Італійська паста з беконом та пармезаном', weight: 350, calories: 620, preparationTime: 18, allergens: ['Глютен', 'Яйця', 'Молоко'], photo: 'pasta-karbonara' },
+  { title: 'Рататуй', menu: 'main', price: 175, description: 'Запечені овочі по-провансальськи', weight: 320, calories: 280, preparationTime: 30, allergens: [], photo: 'ratatui' },
+  { title: 'Качина грудка', menu: 'main', price: 425, description: 'Качина грудка з ягідним соусом', weight: 300, calories: 540, preparationTime: 28, allergens: [], photo: 'kachyna-hrudka' },
+  { title: 'Шашлик зі свинини', menu: 'main', price: 285, description: 'Маринований шашлик з овочами', weight: 380, calories: 560, preparationTime: 25, allergens: [], photo: 'shashlyk-zi-svynyny' },
   // Десерти
-  { title: 'Тірамісу', menu: 'dessert', price: 145, description: 'Італійський десерт з маскарпоне', weight: 180, calories: 450, preparationTime: 5, allergens: ['Яйця', 'Молоко', 'Глютен'] },
-  { title: 'Чізкейк Нью-Йорк', menu: 'dessert', price: 155, description: 'Класичний американський чізкейк', weight: 200, calories: 520, preparationTime: 5, allergens: ['Яйця', 'Молоко', 'Глютен'] },
-  { title: 'Наполеон', menu: 'dessert', price: 125, description: 'Шаруватий торт з заварним кремом', weight: 180, calories: 480, preparationTime: 5, allergens: ['Яйця', 'Молоко', 'Глютен'] },
-  { title: 'Панна Котта', menu: 'dessert', price: 115, description: 'Італійський вершковий десерт', weight: 150, calories: 320, preparationTime: 5, allergens: ['Молоко'] },
-  { title: 'Шоколадний фондан', menu: 'dessert', price: 165, description: 'Теплий шоколадний кекс з рідкою серединкою', weight: 160, calories: 480, preparationTime: 12, allergens: ['Яйця', 'Молоко', 'Глютен'] },
+  { title: 'Тірамісу', menu: 'dessert', price: 145, description: 'Італійський десерт з маскарпоне', weight: 180, calories: 450, preparationTime: 5, allergens: ['Яйця', 'Молоко', 'Глютен'], photo: 'tiramisu' },
+  { title: 'Чізкейк Нью-Йорк', menu: 'dessert', price: 155, description: 'Класичний американський чізкейк', weight: 200, calories: 520, preparationTime: 5, allergens: ['Яйця', 'Молоко', 'Глютен'], photo: 'chizkejk-new-york' },
+  { title: 'Наполеон', menu: 'dessert', price: 125, description: 'Шаруватий торт з заварним кремом', weight: 180, calories: 480, preparationTime: 5, allergens: ['Яйця', 'Молоко', 'Глютен'], photo: 'napoleon' },
+  { title: 'Панна Котта', menu: 'dessert', price: 115, description: 'Італійський вершковий десерт', weight: 150, calories: 320, preparationTime: 5, allergens: ['Молоко'], photo: 'panna-kotta' },
+  { title: 'Шоколадний фондан', menu: 'dessert', price: 165, description: 'Теплий шоколадний кекс з рідкою серединкою', weight: 160, calories: 480, preparationTime: 12, allergens: ['Яйця', 'Молоко', 'Глютен'], photo: 'shokoladnyi-fondan' },
   // Напої
-  { title: 'Капучіно', menu: 'drinks', price: 65, description: 'Класичний капучіно', weight: 250, calories: 120, preparationTime: 3, allergens: ['Молоко'] },
-  { title: 'Латте', menu: 'drinks', price: 75, description: 'Кава латте з молоком', weight: 300, calories: 150, preparationTime: 3, allergens: ['Молоко'] },
-  { title: 'Американо', menu: 'drinks', price: 55, description: 'Класичний американо', weight: 200, calories: 10, preparationTime: 2, allergens: [] },
-  { title: 'Свіжий сік', menu: 'drinks', price: 85, description: 'Свіжовичавлений сік на вибір', weight: 300, calories: 130, preparationTime: 5, allergens: [] },
-  { title: 'Чай', menu: 'drinks', price: 45, description: 'Чай на вибір', weight: 300, calories: 5, preparationTime: 3, allergens: [] },
-  { title: 'Лимонад домашній', menu: 'drinks', price: 75, description: 'Освіжаючий домашній лимонад', weight: 350, calories: 90, preparationTime: 5, allergens: [] },
-  { title: 'Смузі ягідний', menu: 'drinks', price: 95, description: 'Смузі з лісових ягід', weight: 350, calories: 180, preparationTime: 5, allergens: ['Молоко'] },
+  { title: 'Капучіно', menu: 'drinks', price: 65, description: 'Класичний капучіно', weight: 250, calories: 120, preparationTime: 3, allergens: ['Молоко'], photo: 'kapuchino' },
+  { title: 'Латте', menu: 'drinks', price: 75, description: 'Кава латте з молоком', weight: 300, calories: 150, preparationTime: 3, allergens: ['Молоко'], photo: 'latte' },
+  { title: 'Американо', menu: 'drinks', price: 55, description: 'Класичний американо', weight: 200, calories: 10, preparationTime: 2, allergens: [], photo: 'amerikano' },
+  { title: 'Свіжий сік', menu: 'drinks', price: 85, description: 'Свіжовичавлений сік на вибір', weight: 300, calories: 130, preparationTime: 5, allergens: [], photo: 'svizhyi-sik' },
+  { title: 'Чай', menu: 'drinks', price: 45, description: 'Чай на вибір', weight: 300, calories: 5, preparationTime: 3, allergens: [], photo: 'chai' },
+  { title: 'Лимонад домашній', menu: 'drinks', price: 75, description: 'Освіжаючий домашній лимонад', weight: 350, calories: 90, preparationTime: 5, allergens: [], photo: 'lymonad-domashnii' },
+  { title: 'Смузі ягідний', menu: 'drinks', price: 95, description: 'Смузі з лісових ягід', weight: 350, calories: 180, preparationTime: 5, allergens: ['Молоко'], photo: 'smuzi-yahidnyi' },
 ];
 
 const ingredientsData = [
@@ -515,9 +516,10 @@ async function seed() {
     }
   }
 
+  // Аналітика до сьогоднішнього дня
   const now = new Date();
-  const sixMonthsAgo = new Date(now);
-  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+  // Аналітика починається з 1 березня 2026
+  const startDate = new Date('2026-03-01T00:00:00');
 
   // ============ Create Staff ============
   console.log('\n👥 Creating staff...');
@@ -539,7 +541,7 @@ async function seed() {
       salaryType: SalaryType.MONTHLY,
       bankAccount: `UA${randomInt(10000000000000, 99999999999999)}${randomInt(10000000000000, 99999999999999)}`.slice(0, 29),
       bankName: randomElement(bankNames),
-      hired: randomDate(new Date('2022-01-01'), sixMonthsAgo),
+      hired: randomDate(new Date('2022-01-01'), startDate),
       created: new Date(),
       updated: new Date(),
     });
@@ -561,7 +563,7 @@ async function seed() {
       salaryType: SalaryType.SHIFT_BASED,
       bankAccount: `UA${randomInt(10000000000000, 99999999999999)}${randomInt(10000000000000, 99999999999999)}`.slice(0, 29),
       bankName: randomElement(bankNames),
-      hired: randomDate(new Date('2022-06-01'), sixMonthsAgo),
+      hired: randomDate(new Date('2022-06-01'), startDate),
       created: new Date(),
       updated: new Date(),
     });
@@ -583,7 +585,7 @@ async function seed() {
       salaryType: SalaryType.HOURLY,
       bankAccount: `UA${randomInt(10000000000000, 99999999999999)}${randomInt(10000000000000, 99999999999999)}`.slice(0, 29),
       bankName: randomElement(bankNames),
-      hired: randomDate(new Date('2023-01-01'), sixMonthsAgo),
+      hired: randomDate(new Date('2023-01-01'), startDate),
       created: new Date(),
       updated: new Date(),
     });
@@ -684,11 +686,16 @@ async function seed() {
     const shelfLifeDays = ing.unit === IngredientUnit.PIECE ? randomInt(3, 14) : randomInt(7, 60);
     const expiryDate = new Date(receivedDate.getTime() + shelfLifeDays * 24 * 60 * 60 * 1000);
 
+    // Stock: for pieces - integers, for others - decimals
+    const stockValue = ing.unit === IngredientUnit.PIECE || ing.unit === IngredientUnit.GRAM
+      ? randomInt(Math.floor(ing.stock * 0.7), Math.floor(ing.stock * 1.3))
+      : Math.round(randomFloat(ing.stock * 0.7, ing.stock * 1.3) * 10) / 10;
+
     return {
       _id: new Types.ObjectId(),
       title: ing.title,
       unit: ing.unit,
-      stock: ing.stock,
+      stock: stockValue,
       minStockLevel: ing.minStockLevel,
       costPerUnit: ing.costPerUnit,
       isAllergic: ing.isAllergic,
@@ -824,8 +831,8 @@ async function seed() {
   ];
 
   const semiFinishedProducts: any[] = semiFinishedProductsData.map((sfp) => {
-    const productionDate = randomDate(new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000), now);
-    const shelfLifeDays = randomInt(3, 14);
+    const productionDate = randomDate(new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000), now);
+    const shelfLifeDays = randomInt(5, 14);
     const expiryDate = new Date(productionDate.getTime() + shelfLifeDays * 24 * 60 * 60 * 1000);
 
     const recipe = sfp.recipe.map((item) => {
@@ -836,12 +843,15 @@ async function seed() {
       };
     }).filter((item) => item.ingredient);
 
+    // Stock: non-round values, mostly good stock levels
+    const stockValue = Math.round(randomFloat(8, 25) * 10) / 10;
+
     return {
       _id: new Types.ObjectId(),
       title: sfp.title,
       description: sfp.description,
       unit: sfp.unit,
-      stock: randomFloat(2, 10),
+      stock: stockValue,
       productionDate,
       expiryDate,
       storageConditions: sfp.storageConditions,
@@ -866,7 +876,7 @@ async function seed() {
       description: dish.description,
       menu: menu?._id,
       price: dish.price,
-      photo: `https://picsum.photos/seed/${dish.title.replace(/\s/g, '')}/400/300`,
+      photo: `https://ik.imagekit.io/nextdrn/zesty/dishes/${dish.photo}.webp`,
       status: Math.random() > 0.1 ? DishStatus.AVAILABLE : DishStatus.OUT_OF_STOCK,
       likes: randomInt(5, 150),
       weight: dish.weight,
@@ -931,16 +941,12 @@ async function seed() {
   const waiters = staffMembers.filter((s) => s.position === StaffPosition.WAITER);
   const cooks = staffMembers.filter((s) => s.position === StaffPosition.COOK);
 
-  // Generate orders for last 6 months (15-25 orders per day)
-  // Track how many active orders we create for today
-  let activeOrdersCount = 0;
-  const maxActiveOrders = randomInt(10, 14);
+  // Generate historical orders (15-25 orders per day, excluding today)
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
 
-  for (let d = new Date(sixMonthsAgo); d <= now; d.setDate(d.getDate() + 1)) {
+  for (let d = new Date(startDate); d <= yesterday; d.setDate(d.getDate() + 1)) {
     const ordersPerDay = randomInt(15, 25);
-
-    // Check if this is today
-    const isToday = d.toDateString() === now.toDateString();
 
     for (let i = 0; i < ordersPerDay; i++) {
       const orderDate = new Date(d);
@@ -954,21 +960,11 @@ async function seed() {
       let totalPrice = 0;
       const orderId = new Types.ObjectId();
 
-      // Only today's orders can be active, and only up to maxActiveOrders
-      const shouldBeActive = isToday && activeOrdersCount < maxActiveOrders && Math.random() > 0.3;
-
       // Create order dishes
       for (const dish of selectedDishes) {
         const quantity = randomInt(1, 3);
         const price = dish.price * quantity;
         totalPrice += price;
-
-        // For active orders, assign various kitchen statuses
-        let dishStatus = OrderDishStatus.SERVED;
-        if (shouldBeActive) {
-          const activeStatuses = [OrderDishStatus.PENDING, OrderDishStatus.COOKING, OrderDishStatus.READY];
-          dishStatus = randomElement(activeStatuses);
-        }
 
         orderDishes.push({
           _id: new Types.ObjectId(),
@@ -976,7 +972,7 @@ async function seed() {
           dish: dish._id,
           quantity,
           price: dish.price,
-          status: dishStatus,
+          status: OrderDishStatus.SERVED,
           staff: randomElement(cooks)._id,
           paymentMethod: randomElement([OrderPaymentMethod.CARD, OrderPaymentMethod.CASH]),
           created: orderDate,
@@ -984,23 +980,16 @@ async function seed() {
         });
       }
 
-      // Determine order status
+      // Historical order - completed or cancelled
       let orderStatus: OrderStatus;
       let completedDate: Date | null = null;
 
-      if (shouldBeActive) {
-        // Active order (OPEN or IN_PROGRESS)
-        orderStatus = Math.random() > 0.4 ? OrderStatus.IN_PROGRESS : OrderStatus.OPEN;
-        activeOrdersCount++;
+      const isCancelled = Math.random() > 0.97; // 3% cancelled
+      if (isCancelled) {
+        orderStatus = OrderStatus.CANCELLED;
       } else {
-        // Historical order - completed or cancelled
-        const isCancelled = Math.random() > 0.97; // 3% cancelled
-        if (isCancelled) {
-          orderStatus = OrderStatus.CANCELLED;
-        } else {
-          orderStatus = OrderStatus.COMPLETED;
-          completedDate = new Date(orderDate.getTime() + randomInt(30, 90) * 60000);
-        }
+        orderStatus = OrderStatus.COMPLETED;
+        completedDate = new Date(orderDate.getTime() + randomInt(30, 90) * 60000);
       }
 
       const order = {
@@ -1036,8 +1025,76 @@ async function seed() {
     }
   }
 
-  console.log(`   Active orders for today: ${activeOrdersCount}`);
+  // ============ Create 5 Active Orders (fresh, 0-15 minutes ago) ============
+  // Total 14 dishes: 3 PENDING, 7 COOKING, 4 READY
+  const activeOrderTimes = [14, 11, 8, 5, 2]; // minutes ago
+  const dishStatusQueue: OrderDishStatus[] = [
+    // 3 PENDING
+    OrderDishStatus.PENDING, OrderDishStatus.PENDING, OrderDishStatus.PENDING,
+    // 7 COOKING
+    OrderDishStatus.COOKING, OrderDishStatus.COOKING, OrderDishStatus.COOKING,
+    OrderDishStatus.COOKING, OrderDishStatus.COOKING, OrderDishStatus.COOKING, OrderDishStatus.COOKING,
+    // 4 READY
+    OrderDishStatus.READY, OrderDishStatus.READY, OrderDishStatus.READY, OrderDishStatus.READY,
+  ];
+  // Shuffle the status queue
+  const shuffledStatuses = [...dishStatusQueue].sort(() => Math.random() - 0.5);
+  let statusIndex = 0;
 
+  // Distribute 14 dishes across 5 orders: 3, 3, 3, 3, 2
+  const dishesPerOrder = [3, 3, 3, 3, 2];
+
+  for (let i = 0; i < 5; i++) {
+    const minutesAgo = activeOrderTimes[i];
+    const orderDate = new Date(now.getTime() - minutesAgo * 60 * 1000);
+
+    const waiter = randomElement(waiters);
+    const table = tables[i % tables.length]; // Use different tables
+    const numDishes = dishesPerOrder[i];
+    const selectedDishes = [...dishes].sort(() => Math.random() - 0.5).slice(0, numDishes);
+
+    let totalPrice = 0;
+    const orderId = new Types.ObjectId();
+
+    // Create order dishes with predetermined statuses
+    for (const dish of selectedDishes) {
+      const quantity = randomInt(1, 2);
+      const price = dish.price * quantity;
+      totalPrice += price;
+
+      const dishStatus = shuffledStatuses[statusIndex] || OrderDishStatus.COOKING;
+      statusIndex++;
+
+      orderDishes.push({
+        _id: new Types.ObjectId(),
+        order: orderId,
+        dish: dish._id,
+        quantity,
+        price: dish.price,
+        status: dishStatus,
+        staff: randomElement(cooks)._id,
+        paymentMethod: randomElement([OrderPaymentMethod.CARD, OrderPaymentMethod.CASH]),
+        created: orderDate,
+        updated: orderDate,
+      });
+    }
+
+    const orderStatus = i < 2 ? OrderStatus.OPEN : OrderStatus.IN_PROGRESS;
+
+    orders.push({
+      _id: orderId,
+      staff: waiter._id,
+      table: table._id,
+      status: orderStatus,
+      totalPrice,
+      paymentMethod: OrderPaymentMethod.CARD,
+      created: orderDate,
+      updated: orderDate,
+      completed: null,
+    });
+  }
+
+  console.log('   Created 5 active orders (0-15 min ago)');
 
   await db.collection('orders').insertMany(orders);
   console.log(`   Created ${orders.length} orders`);
@@ -1052,7 +1109,7 @@ async function seed() {
   console.log('\n💸 Creating expenses...');
   const expenses: any[] = [];
 
-  for (let d = new Date(sixMonthsAgo); d <= now; d.setDate(d.getDate() + 1)) {
+  for (let d = new Date(startDate); d <= now; d.setDate(d.getDate() + 1)) {
     const expenseDate = new Date(d);
 
     // Monthly expenses (rent, utilities) - 1st of each month
@@ -1143,16 +1200,17 @@ async function seed() {
     }
   }
 
-  await db.collection('expenses').insertMany(expenses);
-  console.log(`   Created ${expenses.length} expenses`);
-
   // ============ Create Salary Payments ============
   console.log('\n💰 Creating salary payments...');
   const salaryPayments: any[] = [];
 
-  for (let m = 0; m < 6; m++) {
-    const paymentMonth = new Date(now);
-    paymentMonth.setMonth(paymentMonth.getMonth() - m);
+  // Calculate months from startDate to now
+  const monthsFromStart = (now.getFullYear() - startDate.getFullYear()) * 12
+    + (now.getMonth() - startDate.getMonth());
+
+  for (let m = 0; m <= monthsFromStart; m++) {
+    const paymentMonth = new Date(startDate);
+    paymentMonth.setMonth(paymentMonth.getMonth() + m);
 
     const periodStart = new Date(paymentMonth.getFullYear(), paymentMonth.getMonth(), 1);
     const periodEnd = new Date(paymentMonth.getFullYear(), paymentMonth.getMonth() + 1, 0);
@@ -1182,7 +1240,9 @@ async function seed() {
       const deductions = Math.random() > 0.85 ? randomInt(200, 1000) : 0;
       const totalAmount = baseAmount + bonuses - deductions;
 
-      const isPaid = m > 0 || (m === 0 && now.getDate() > 10);
+      // All past months are paid, current month depends on date
+      const isCurrentMonth = periodEnd.getMonth() === now.getMonth() && periodEnd.getFullYear() === now.getFullYear();
+      const isPaid = !isCurrentMonth || now.getDate() > 10;
       const paidAt = isPaid ? new Date(periodEnd.getFullYear(), periodEnd.getMonth() + 1, randomInt(5, 10)) : undefined;
 
       salaryPayments.push({
@@ -1202,27 +1262,68 @@ async function seed() {
         created: periodEnd,
         updated: paidAt || periodEnd,
       });
+
+      // Add expense for each paid salary
+      if (isPaid && paidAt) {
+        expenses.push({
+          _id: new Types.ObjectId(),
+          category: ExpenseCategory.SALARIES,
+          amount: totalAmount,
+          description: `Зарплата: ${staff.firstName} ${staff.lastName} за ${periodStart.toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' })}`,
+          date: paidAt,
+          supplier: 'Внутрішній',
+          invoiceNumber: `SAL-${staff._id.toString().slice(-6)}-${periodEnd.getFullYear()}${String(periodEnd.getMonth() + 1).padStart(2, '0')}`,
+          created: paidAt,
+          updated: paidAt,
+        });
+      }
     }
   }
 
   await db.collection('salarypayments').insertMany(salaryPayments);
   console.log(`   Created ${salaryPayments.length} salary payments`);
 
-  // ============ Create Admin User ============
-  console.log('\n👤 Creating admin user...');
-  const bcrypt = await import('bcrypt');
-  const hashedPassword = await bcrypt.hash('admin123', 10);
+  // Insert expenses (including salary expenses)
+  await db.collection('expenses').insertMany(expenses);
+  console.log(`   Created ${expenses.length} expenses (including salary expenses)`);
 
-  await db.collection('users').insertOne({
-    _id: new Types.ObjectId(),
-    email: 'admin@zesty.com',
-    login: 'admin',
-    password: hashedPassword,
-    role: 'ADMIN',
-    created: new Date(),
-    updated: new Date(),
-  });
-  console.log('   Created admin user (login: admin, password: admin123)');
+  // ============ Create Users ============
+  console.log('\n👤 Creating users...');
+  const bcrypt = await import('bcrypt');
+
+  const users = [
+    {
+      email: 'admin@zesty.com',
+      login: 'admin',
+      password: await bcrypt.hash('admin', 10),
+      role: 'ADMIN',
+    },
+    {
+      email: 'service@zesty.com',
+      login: 'service',
+      password: await bcrypt.hash('service', 10),
+      role: 'SERVICE',
+    },
+    {
+      email: 'kitchen@zesty.com',
+      login: 'kitchen',
+      password: await bcrypt.hash('kitchen', 10),
+      role: 'COOK',
+    },
+  ];
+
+  for (const user of users) {
+    await db.collection('users').insertOne({
+      _id: new Types.ObjectId(),
+      ...user,
+      created: new Date(),
+      updated: new Date(),
+    });
+  }
+  console.log('   Created users:');
+  console.log('   - admin (login: admin, password: admin) - повний доступ');
+  console.log('   - service (login: service, password: service) - сторінка офіціанта');
+  console.log('   - kitchen (login: kitchen, password: kitchen) - сторінка кухаря');
 
   // ============ Summary ============
   console.log('\n✅ Seed completed successfully!');

@@ -57,7 +57,13 @@ export class FinancialReportService {
       'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень',
     ];
 
-    const months = Array.from({ length: 12 }, (_, i) => i);
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth();
+
+    // Show months only up to current month for current year, or all 12 for past years
+    const maxMonth = year < currentYear ? 11 : currentMonth;
+    const months = Array.from({ length: maxMonth + 1 }, (_, i) => i);
 
     const summaries = await Promise.all(
       months.map(async (month) => {
