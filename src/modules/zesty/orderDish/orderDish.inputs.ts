@@ -1,4 +1,4 @@
-import { InputType, Field, PartialType } from '@nestjs/graphql';
+import { InputType, Field } from '@nestjs/graphql';
 import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
 import { OrderDishSource, OrderDishStatus, OrderPaymentMethod } from '../../../basics/enums/common.enums';
 
@@ -44,4 +44,44 @@ export class CreateOrderDishInput {
 }
 
 @InputType()
-export class UpdateOrderDishInput extends PartialType(CreateOrderDishInput) {}
+export class UpdateOrderDishInput {
+  @IsString()
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+    order?: string;
+
+  @IsString()
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+    dish?: string;
+
+  @IsString()
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+    staff?: string;
+
+  @IsEnum(OrderDishStatus)
+  @IsOptional()
+  @Field(() => OrderDishStatus, { nullable: true })
+    status?: OrderDishStatus;
+
+  @IsNumber()
+  @IsOptional()
+  @Field(() => Number, { nullable: true })
+    quantity?: number;
+
+  @IsNumber()
+  @IsOptional()
+  @Field(() => Number, { nullable: true })
+    price?: number;
+
+  @IsEnum(OrderPaymentMethod)
+  @IsOptional()
+  @Field(() => OrderPaymentMethod, { nullable: true })
+    paymentMethod?: OrderPaymentMethod;
+
+  @IsEnum(OrderDishSource)
+  @IsOptional()
+  @Field(() => OrderDishSource, { nullable: true })
+    source?: OrderDishSource;
+}

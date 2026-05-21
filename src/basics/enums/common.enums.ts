@@ -172,8 +172,8 @@ registerEnumType(OrderDishStatus, {
 });
 
 export enum OrderDishSource {
-  WAITER = 'Waiter',
-  BAR = 'Bar',
+  WAITER = 'WAITER',
+  BAR = 'BAR',
 }
 
 registerEnumType(OrderDishSource, {
