@@ -88,6 +88,13 @@ enum ExpenseCategory {
   OTHER = 'Other',
 }
 
+enum IncomeCategory {
+  SALES = 'Sales',
+  CATERING = 'Catering',
+  EVENTS = 'Events',
+  OTHER = 'Other',
+}
+
 enum PaymentStatus {
   PENDING = 'Pending',
   PAID = 'Paid',
@@ -507,7 +514,7 @@ async function seed() {
 
   // Drop all collections
   console.log('\n🗑️  Clearing existing data...');
-  const collections = ['staffs', 'menus', 'dishes', 'ingredients', 'dishingredients', 'tables', 'orders', 'orderdishes', 'receipts', 'expenses', 'salarypayments', 'users', 'semifinishedproducts'];
+  const collections = ['staffs', 'menus', 'dishes', 'ingredients', 'dishingredients', 'tables', 'orders', 'orderdishes', 'receipts', 'expenses', 'incomes', 'salarypayments', 'users', 'semifinishedproducts'];
   for (const col of collections) {
     try {
       await db.collection(col).drop();
@@ -1128,6 +1135,116 @@ async function seed() {
   await db.collection('receipts').insertMany(receipts);
   console.log(`   Created ${receipts.length} receipts`);
 
+  // ============ Create Incomes ============
+  console.log('\n💰 Creating incomes...');
+  const incomes: any[] = [];
+
+  // Create income records for all completed orders (matching receipts)
+  for (const receipt of receipts) {
+    const table = tables.find((t) => t._id.toString() === receipt.table);
+
+    incomes.push({
+      _id: new Types.ObjectId(),
+      category: IncomeCategory.SALES,
+      amount: receipt.total,
+      description: table ? `Замовлення - ${table.name}` : 'Замовлення',
+      date: receipt.paid,
+      source: table?.name || undefined,
+      referenceNumber: receipt.orderId.toString(),
+      created: receipt.paid,
+      updated: receipt.paid,
+    });
+  }
+
+  // Add some catering income entries (2-4 per month)
+  const cateringEvents = [
+    'Корпоратив компанії "ТехноСофт"',
+    'Весілля Петренко',
+    'День народження (банкет)',
+    'Корпоратив IT-компанії',
+    'Випускний вечір',
+    'Ювілей 50 років',
+    'Бізнес-ланч для делегації',
+    'Презентація продукту',
+    'Корпоративна вечірка',
+    'Святковий банкет',
+  ];
+
+  for (let d = new Date(startDate); d <= yesterday; d.setDate(d.getDate() + 1)) {
+    // Catering: ~3 events per month (every 10 days roughly)
+    if (d.getDate() === 8 || d.getDate() === 18 || d.getDate() === 28) {
+      const eventDate = new Date(d);
+      eventDate.setHours(randomInt(12, 20), randomInt(0, 59));
+
+      incomes.push({
+        _id: new Types.ObjectId(),
+        category: IncomeCategory.CATERING,
+        amount: randomInt(15000, 85000),
+        description: randomElement(cateringEvents),
+        date: eventDate,
+        source: randomElement(['Корпоративний клієнт', 'Приватна особа', 'Компанія', 'Організація']),
+        referenceNumber: `CAT-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${randomInt(100, 999)}`,
+        created: eventDate,
+        updated: eventDate,
+      });
+    }
+
+    // Events: ~1-2 per month (live music, themed nights, etc.)
+    if (d.getDate() === 15 && Math.random() > 0.3) {
+      const eventDate = new Date(d);
+      eventDate.setHours(19, randomInt(0, 59));
+
+      const eventDescriptions = [
+        'Вечір живої музики',
+        'Винна дегустація',
+        'Тематична вечірка',
+        'Stand-up вечір',
+        'Джазовий вечір',
+        'Майстер-клас з кулінарії',
+      ];
+
+      incomes.push({
+        _id: new Types.ObjectId(),
+        category: IncomeCategory.EVENTS,
+        amount: randomInt(8000, 25000),
+        description: randomElement(eventDescriptions),
+        date: eventDate,
+        source: 'Zesty Events',
+        referenceNumber: `EVT-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`,
+        created: eventDate,
+        updated: eventDate,
+      });
+    }
+
+    // Other income: occasional (gift cards sold, merchandise, etc.)
+    if (d.getDate() === 1 && Math.random() > 0.5) {
+      const eventDate = new Date(d);
+      eventDate.setHours(randomInt(10, 18), randomInt(0, 59));
+
+      const otherDescriptions = [
+        'Продаж подарункових сертифікатів',
+        'Мерчандайз (футболки, чашки)',
+        'Оренда зали для фотосесії',
+        'Продаж фірмових соусів',
+      ];
+
+      incomes.push({
+        _id: new Types.ObjectId(),
+        category: IncomeCategory.OTHER,
+        amount: randomInt(1000, 8000),
+        description: randomElement(otherDescriptions),
+        date: eventDate,
+        source: 'Zesty Shop',
+        referenceNumber: `OTH-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}-${randomInt(100, 999)}`,
+        created: eventDate,
+        updated: eventDate,
+      });
+    }
+  }
+
+  await db.collection('incomes').insertMany(incomes);
+  console.log(`   Created ${incomes.length} incomes`);
+
   // ============ Create Expenses ============
   console.log('\n💸 Creating expenses...');
   const expenses: any[] = [];
@@ -1362,6 +1479,7 @@ async function seed() {
   console.log(`   Orders: ${orders.length}`);
   console.log(`   Order Dishes: ${orderDishes.length}`);
   console.log(`   Receipts: ${receipts.length}`);
+  console.log(`   Incomes: ${incomes.length}`);
   console.log(`   Expenses: ${expenses.length}`);
   console.log(`   Salary Payments: ${salaryPayments.length}`);
 
