@@ -1,10 +1,18 @@
 import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { IncomeCategory } from '../../../basics/enums/common.enums';
 import { createPaginationMeta, PaginationInput } from '../../../basics/types/pagination.types';
 import { Income } from './income.entity';
 import { CreateIncomeInput, UpdateIncomeInput, IncomeFilterInput } from './income.inputs';
 import { PaginatedIncomeResponse } from './income.pagination';
+
+const incomeCategoryLabels: Record<IncomeCategory, string> = {
+  [IncomeCategory.SALES]: 'Продажі',
+  [IncomeCategory.CATERING]: 'Кейтеринг',
+  [IncomeCategory.EVENTS]: 'Заходи',
+  [IncomeCategory.OTHER]: 'Інше',
+};
 
 @Injectable()
 export class IncomeActions {
@@ -84,7 +92,11 @@ export class IncomeActions {
       }
     }
 
-    const [items, total] = await Promise.all([
+    const now = new Date();
+    const startOfMonth = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1, 0, 0, 0));
+    const endOfMonth = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59));
+
+    const [items, total, monthlyStats] = await Promise.all([
       this.incomeModel
         .find(query)
         .sort({ date: -1 })
@@ -92,11 +104,35 @@ export class IncomeActions {
         .limit(limit)
         .exec(),
       this.incomeModel.countDocuments(query).exec(),
+      this.incomeModel.aggregate([
+        {
+          $match: {
+            date: { $gte: startOfMonth, $lte: endOfMonth },
+          },
+        },
+        {
+          $group: {
+            _id: '$category',
+            total: { $sum: '$amount' },
+          },
+        },
+        {
+          $sort: { total: -1 },
+        },
+      ]).exec(),
     ]);
+
+    const thisMonthTotal = monthlyStats.reduce((sum, cat) => sum + cat.total, 0);
+    const topCategoryKey = monthlyStats.length > 0 ? monthlyStats[0]._id : null;
+    const topCategory = topCategoryKey ? (incomeCategoryLabels[topCategoryKey as IncomeCategory] || topCategoryKey) : '-';
 
     return {
       items: items || [],
       meta: createPaginationMeta(total, page, limit),
+      stats: {
+        thisMonthTotal,
+        topCategory,
+      },
     };
   }
 
