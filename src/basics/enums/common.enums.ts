@@ -26,6 +26,17 @@ registerEnumType(ExpenseCategory, {
   name: 'ExpenseCategory',
 });
 
+export enum IncomeCategory {
+  SALES = 'Sales',
+  CATERING = 'Catering',
+  EVENTS = 'Events',
+  OTHER = 'Other',
+}
+
+registerEnumType(IncomeCategory, {
+  name: 'IncomeCategory',
+});
+
 export enum PaymentStatus {
   PENDING = 'Pending',
   PAID = 'Paid',

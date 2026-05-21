@@ -19,6 +19,10 @@ import { ExpenseResolver } from './expense/expense.resolver';
 import { ExpenseService } from './expense/expense.service';
 import { FinancialReportResolver } from './financialReport/financialReport.resolver';
 import { FinancialReportService } from './financialReport/financialReport.service';
+import { IncomeActions } from './income/income.actions';
+import { Income, IncomeSchema } from './income/income.entity';
+import { IncomeResolver } from './income/income.resolver';
+import { IncomeService } from './income/income.service';
 import { IngredientActions } from './ingredient/ingredient.actions';
 import { Ingredient, IngredientSchema } from './ingredient/ingredient.entity';
 import { IngredientResolver } from './ingredient/ingredient.resolver';
@@ -146,6 +150,13 @@ import { UserService } from './user/user.service';
         inject: [getConnectionToken('Database')],
       },
       {
+        name: Income.name,
+        useFactory: async () => {
+          return IncomeSchema;
+        },
+        inject: [getConnectionToken('Database')],
+      },
+      {
         name: SalaryPayment.name,
         useFactory: async () => {
           return SalaryPaymentSchema;
@@ -206,6 +217,10 @@ import { UserService } from './user/user.service';
         schema: ExpenseSchema,
       },
       {
+        name: Income.name,
+        schema: IncomeSchema,
+      },
+      {
         name: SalaryPayment.name,
         schema: SalaryPaymentSchema,
       },
@@ -228,6 +243,7 @@ import { UserService } from './user/user.service';
     OrderDishResolver, OrderDishService, OrderDishActions,
     UserResolver, UserService, UserActions,
     ExpenseResolver, ExpenseService, ExpenseActions,
+    IncomeResolver, IncomeService, IncomeActions,
     SalaryPaymentResolver, SalaryPaymentService, SalaryPaymentActions,
     FinancialReportResolver, FinancialReportService,
     StockResolver, StockService,
