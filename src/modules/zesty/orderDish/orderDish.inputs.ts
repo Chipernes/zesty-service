@@ -1,6 +1,6 @@
 import { InputType, Field, PartialType } from '@nestjs/graphql';
 import { IsEnum, IsNumber, IsOptional, IsString } from 'class-validator';
-import { OrderDishStatus, OrderPaymentMethod } from '../../../basics/enums/common.enums';
+import { OrderDishSource, OrderDishStatus, OrderPaymentMethod } from '../../../basics/enums/common.enums';
 
 @InputType()
 export class CreateOrderDishInput {
@@ -36,6 +36,11 @@ export class CreateOrderDishInput {
   @IsEnum(OrderPaymentMethod)
   @Field(() => OrderPaymentMethod, { defaultValue: OrderPaymentMethod.CARD })
     paymentMethod: OrderPaymentMethod;
+
+  @IsEnum(OrderDishSource)
+  @IsOptional()
+  @Field(() => OrderDishSource, { defaultValue: OrderDishSource.WAITER, nullable: true })
+    source?: OrderDishSource;
 }
 
 @InputType()

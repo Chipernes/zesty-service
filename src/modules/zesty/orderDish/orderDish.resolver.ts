@@ -63,6 +63,20 @@ export class OrderDishResolver {
     return this.orderDishService.findKitchenOrderDishes(statuses, section);
   }
 
+  @Query(() => [OrderDish])
+  barOrderDishes(
+    @Args('statuses', {
+      type: () => [OrderDishStatus],
+      nullable: true,
+    }) statuses?: OrderDishStatus[],
+      @Args('section', {
+        type: () => TableSection,
+        nullable: true,
+      }) section?: TableSection,
+  ): Promise<OrderDish[]> {
+    return this.orderDishService.findBarOrderDishes(statuses, section);
+  }
+
   @Mutation(() => OrderDish)
   updateOrderDishStatus(
     @Args('id', { type: () => String }) id: string,

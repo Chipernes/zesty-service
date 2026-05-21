@@ -13,6 +13,7 @@ enum StaffGender {
 enum StaffPosition {
   COOK = 'Cook',
   WAITER = 'Waiter',
+  BARTENDER = 'Bartender',
   ADMIN = 'Admin',
 }
 
@@ -586,6 +587,28 @@ async function seed() {
       bankAccount: `UA${randomInt(10000000000000, 99999999999999)}${randomInt(10000000000000, 99999999999999)}`.slice(0, 29),
       bankName: randomElement(bankNames),
       hired: randomDate(new Date('2023-01-01'), startDate),
+      created: new Date(),
+      updated: new Date(),
+    });
+  }
+
+  // Bartenders (2)
+  for (let i = 0; i < 2; i++) {
+    const isMale = Math.random() > 0.4;
+    staffMembers.push({
+      _id: new Types.ObjectId(),
+      firstName: isMale ? randomElement(ukrainianFirstNamesMale) : randomElement(ukrainianFirstNamesFemale),
+      lastName: randomElement(ukrainianLastNames),
+      gender: isMale ? StaffGender.MALE : StaffGender.FEMALE,
+      phoneNumber: `+38063${randomInt(1000000, 9999999)}`,
+      address: randomElement(ukrainianAddresses),
+      position: StaffPosition.BARTENDER,
+      status: StaffStatus.ACTIVE,
+      baseSalary: randomInt(150, 200),
+      salaryType: SalaryType.HOURLY,
+      bankAccount: `UA${randomInt(10000000000000, 99999999999999)}${randomInt(10000000000000, 99999999999999)}`.slice(0, 29),
+      bankName: randomElement(bankNames),
+      hired: randomDate(new Date('2023-06-01'), startDate),
       created: new Date(),
       updated: new Date(),
     });
@@ -1304,6 +1327,12 @@ async function seed() {
       password: await bcrypt.hash('kitchen', 10),
       role: 'COOK',
     },
+    {
+      email: 'bar@zesty.com',
+      login: 'bar',
+      password: await bcrypt.hash('bar', 10),
+      role: 'BAR',
+    },
   ];
 
   for (const user of users) {
@@ -1318,6 +1347,7 @@ async function seed() {
   console.log('   - admin (login: admin, password: admin) - повний доступ');
   console.log('   - service (login: service, password: service) - сторінка офіціанта');
   console.log('   - kitchen (login: kitchen, password: kitchen) - сторінка кухаря');
+  console.log('   - bar (login: bar, password: bar) - сторінка бармена');
 
   // ============ Summary ============
   console.log('\n✅ Seed completed successfully!');

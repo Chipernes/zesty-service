@@ -53,6 +53,17 @@ export class OrderDishService {
     return this.actions.findKitchenOrderDishes(effectiveStatuses, section);
   }
 
+  async findBarOrderDishes(
+    statuses?: OrderDishStatus[],
+    section?: TableSection,
+  ): Promise<OrderDish[]> {
+    const effectiveStatuses = statuses && statuses.length > 0
+      ? statuses
+      : [OrderDishStatus.PENDING, OrderDishStatus.COOKING, OrderDishStatus.READY];
+
+    return this.actions.findBarOrderDishes(effectiveStatuses, section);
+  }
+
   async updateStatus(id: string, status: OrderDishStatus): Promise<OrderDish> {
     const orderDish = await this.actions.findOrderDishById(id);
 
