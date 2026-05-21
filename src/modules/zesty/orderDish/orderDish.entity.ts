@@ -2,7 +2,7 @@ import { ObjectType, Field, GraphQLISODateTime } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ObjectId } from 'mongodb';
 import { Document, Schema as MongooseSchema } from 'mongoose';
-import { OrderDishStatus, OrderPaymentMethod } from '../../../basics/enums/common.enums';
+import { OrderDishSource, OrderDishStatus, OrderPaymentMethod } from '../../../basics/enums/common.enums';
 import { Dish } from '../dish/dish.entity';
 import { Order } from '../order/order.entity';
 import { Staff } from '../staff/staff.entity';
@@ -45,6 +45,10 @@ export class OrderDish extends Document {
   @Prop({ enum: OrderPaymentMethod, default: OrderPaymentMethod.CARD, required: false })
   @Field((_type) => OrderPaymentMethod, { nullable: true })
     paymentMethod?: OrderPaymentMethod;
+
+  @Prop({ enum: OrderDishSource, default: OrderDishSource.WAITER, required: false })
+  @Field((_type) => OrderDishSource, { nullable: true })
+    source?: OrderDishSource;
 
   @Prop(() => Date)
   @Field(() => GraphQLISODateTime)

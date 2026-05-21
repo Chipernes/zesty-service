@@ -191,21 +191,89 @@ export class OrderDishActions {
           },
         ],
       })
-      .populate('dish', '_id title price')
+      .populate({
+        path: 'dish',
+        select: '_id title price menu',
+        populate: {
+          path: 'menu',
+          select: '_id title type',
+        },
+      })
       .populate('staff', '_id firstName lastName position status')
       .lean()
       .exec();
 
     const validOrderDishes = orderDishes.filter((od) => od.order !== null);
 
+    const nonDrinkDishes = validOrderDishes.filter((orderDish) => {
+      const dish = orderDish.dish as { menu?: { type?: string } } | undefined;
+      return dish?.menu?.type !== 'drinks';
+    });
+
     if (section) {
-      return validOrderDishes.filter((orderDish) => {
+      return nonDrinkDishes.filter((orderDish) => {
         const order = orderDish.order as { table?: { section?: string } } | undefined;
         return order?.table?.section === section;
       });
     }
 
-    return validOrderDishes;
+    return nonDrinkDishes;
+  }
+
+  async findBarOrderDishes(
+    statuses: OrderDishStatus[],
+    section?: TableSection,
+  ): Promise<OrderDish[]> {
+    const effectiveStatuses = statuses && statuses.length > 0
+      ? statuses
+      : [OrderDishStatus.PENDING, OrderDishStatus.COOKING, OrderDishStatus.READY];
+
+    const orderDishes = await this.orderDishModel
+      .find({
+        status: { $in: effectiveStatuses },
+        order: { $ne: null },
+      })
+      .populate({
+        path: 'order',
+        select: '_id status totalPrice created paymentMethod',
+        populate: [
+          {
+            path: 'table',
+            select: '_id name number section',
+          },
+          {
+            path: 'staff',
+            select: '_id firstName lastName position status',
+          },
+        ],
+      })
+      .populate({
+        path: 'dish',
+        select: '_id title price menu',
+        populate: {
+          path: 'menu',
+          select: '_id title type',
+        },
+      })
+      .populate('staff', '_id firstName lastName position status')
+      .lean()
+      .exec();
+
+    const validOrderDishes = orderDishes.filter((od) => od.order !== null);
+
+    const drinkDishes = validOrderDishes.filter((orderDish) => {
+      const dish = orderDish.dish as { menu?: { type?: string } } | undefined;
+      return dish?.menu?.type === 'drinks';
+    });
+
+    if (section) {
+      return drinkDishes.filter((orderDish) => {
+        const order = orderDish.order as { table?: { section?: string } } | undefined;
+        return order?.table?.section === section;
+      });
+    }
+
+    return drinkDishes;
   }
 
   async updateOrderDishStatus(

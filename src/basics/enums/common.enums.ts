@@ -50,6 +50,7 @@ registerEnumType(StaffGender, {
 export enum StaffPosition {
   COOK = 'Cook',
   WAITER = 'Waiter',
+  BARTENDER = 'Bartender',
   ADMIN = 'Admin',
 }
 
@@ -170,10 +171,20 @@ registerEnumType(OrderDishStatus, {
   name: 'OrderDishStatus',
 });
 
+export enum OrderDishSource {
+  WAITER = 'WAITER',
+  BAR = 'BAR',
+}
+
+registerEnumType(OrderDishSource, {
+  name: 'OrderDishSource',
+});
+
 export enum UserRole {
   GUEST = 'GUEST',
   SERVICE = 'SERVICE',
   COOK = 'COOK',
+  BAR = 'BAR',
   ADMINISTRATION = 'ADMINISTRATION',
   ADMIN = 'ADMIN',
 }
