@@ -1,10 +1,21 @@
 import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { ExpenseCategory } from '../../../basics/enums/common.enums';
 import { createPaginationMeta, PaginationInput } from '../../../basics/types/pagination.types';
 import { Expense } from './expense.entity';
 import { CreateExpenseInput, UpdateExpenseInput, ExpenseFilterInput } from './expense.inputs';
 import { PaginatedExpenseResponse } from './expense.pagination';
+
+const expenseCategoryLabels: Record<ExpenseCategory, string> = {
+  [ExpenseCategory.RENT]: 'Оренда',
+  [ExpenseCategory.UTILITIES]: 'Комунальні',
+  [ExpenseCategory.INGREDIENTS]: 'Продукти',
+  [ExpenseCategory.MARKETING]: 'Маркетинг',
+  [ExpenseCategory.EQUIPMENT_MAINTENANCE]: 'Обладнання',
+  [ExpenseCategory.SALARIES]: 'Зарплати',
+  [ExpenseCategory.OTHER]: 'Інше',
+};
 
 @Injectable()
 export class ExpenseActions {
@@ -84,7 +95,11 @@ export class ExpenseActions {
       }
     }
 
-    const [items, total] = await Promise.all([
+    const now = new Date();
+    const startOfMonth = new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1, 0, 0, 0));
+    const endOfMonth = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59));
+
+    const [items, total, monthlyStats] = await Promise.all([
       this.expenseModel
         .find(query)
         .sort({ date: -1 })
@@ -92,11 +107,35 @@ export class ExpenseActions {
         .limit(limit)
         .exec(),
       this.expenseModel.countDocuments(query).exec(),
+      this.expenseModel.aggregate([
+        {
+          $match: {
+            date: { $gte: startOfMonth, $lte: endOfMonth },
+          },
+        },
+        {
+          $group: {
+            _id: '$category',
+            total: { $sum: '$amount' },
+          },
+        },
+        {
+          $sort: { total: -1 },
+        },
+      ]).exec(),
     ]);
+
+    const thisMonthTotal = monthlyStats.reduce((sum, cat) => sum + cat.total, 0);
+    const topCategoryKey = monthlyStats.length > 0 ? monthlyStats[0]._id : null;
+    const topCategory = topCategoryKey ? (expenseCategoryLabels[topCategoryKey as ExpenseCategory] || topCategoryKey) : '-';
 
     return {
       items: items || [],
       meta: createPaginationMeta(total, page, limit),
+      stats: {
+        thisMonthTotal,
+        topCategory,
+      },
     };
   }
 

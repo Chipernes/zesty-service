@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { OrderStatus, PaymentStatus, ExpenseCategory } from '../../../basics/enums/common.enums';
 import { Expense } from '../expense/expense.entity';
+import { Income } from '../income/income.entity';
 import { Order } from '../order/order.entity';
 import { SalaryPayment } from '../salaryPayment/salaryPayment.entity';
 import { Staff } from '../staff/staff.entity';
@@ -22,6 +23,8 @@ export class FinancialReportService {
     private readonly orderModel: Model<Order>,
     @InjectModel(Expense.name)
     private readonly expenseModel: Model<Expense>,
+    @InjectModel(Income.name)
+    private readonly incomeModel: Model<Income>,
     @InjectModel(SalaryPayment.name)
     private readonly salaryPaymentModel: Model<SalaryPayment>,
     @InjectModel(Staff.name)
@@ -36,14 +39,13 @@ export class FinancialReportService {
       this.getExpensesByCategory(periodStart, periodEnd),
     ]);
 
-    const grossProfit = revenue - expenses;
-    const netProfit = grossProfit - salaries;
+    const netProfit = revenue - expenses;
 
     return {
       totalRevenue: revenue,
       totalExpenses: expenses,
       totalSalaries: salaries,
-      grossProfit,
+      grossProfit: revenue,
       netProfit,
       expensesByCategory,
       periodStart,
@@ -67,8 +69,8 @@ export class FinancialReportService {
 
     const summaries = await Promise.all(
       months.map(async (month) => {
-        const startDate = new Date(year, month, 1);
-        const endDate = new Date(year, month + 1, 0, 23, 59, 59);
+        const startDate = new Date(Date.UTC(year, month, 1, 0, 0, 0));
+        const endDate = new Date(Date.UTC(year, month + 1, 0, 23, 59, 59));
 
         const [revenue, expenses, salaries] = await Promise.all([
           this.getTotalRevenue(startDate, endDate),
@@ -76,7 +78,7 @@ export class FinancialReportService {
           this.getTotalSalaries(startDate, endDate),
         ]);
 
-        const netProfit = revenue - expenses - salaries;
+        const netProfit = revenue - expenses;
         const profitMargin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
 
         return {
@@ -174,7 +176,7 @@ export class FinancialReportService {
       this.getPendingPaymentsStats(),
     ]);
 
-    const netProfit = revenue - expenses - salaries;
+    const netProfit = revenue - expenses;
 
     return {
       totalRevenue: revenue,
@@ -189,19 +191,18 @@ export class FinancialReportService {
   }
 
   async getDailyRevenue(periodStart: Date, periodEnd: Date): Promise<DailyRevenueItem[]> {
-    const revenueData = await this.orderModel.aggregate([
+    const revenueData = await this.incomeModel.aggregate([
       {
         $match: {
-          status: OrderStatus.COMPLETED,
-          completed: { $gte: periodStart, $lte: periodEnd },
+          date: { $gte: periodStart, $lte: periodEnd },
         },
       },
       {
         $group: {
           _id: {
-            $dateToString: { format: '%Y-%m-%d', date: '$completed' },
+            $dateToString: { format: '%Y-%m-%d', date: '$date' },
           },
-          revenue: { $sum: '$totalPrice' },
+          revenue: { $sum: '$amount' },
           ordersCount: { $sum: 1 },
         },
       },
@@ -237,17 +238,16 @@ export class FinancialReportService {
   }
 
   private async getTotalRevenue(periodStart: Date, periodEnd: Date): Promise<number> {
-    const result = await this.orderModel.aggregate([
+    const result = await this.incomeModel.aggregate([
       {
         $match: {
-          status: OrderStatus.COMPLETED,
-          completed: { $gte: periodStart, $lte: periodEnd },
+          date: { $gte: periodStart, $lte: periodEnd },
         },
       },
       {
         $group: {
           _id: null,
-          total: { $sum: '$totalPrice' },
+          total: { $sum: '$amount' },
         },
       },
     ]).exec();

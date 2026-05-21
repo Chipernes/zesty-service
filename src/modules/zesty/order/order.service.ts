@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import { IncomeCategory, OrderStatus } from '../../../basics/enums/common.enums';
 import { PaginationInput } from '../../../basics/types/pagination.types';
+import { IncomeActions } from '../income/income.actions';
+import { TableActions } from '../table/table.actions';
 import { OrderActions } from './order.actions';
 import { Order } from './order.entity';
 import { CreateOrderInput, OrderFilterInput, UpdateOrderInput } from './order.inputs';
@@ -9,6 +12,8 @@ import { PaginatedOrderResponse } from './order.pagination';
 export class OrderService {
   constructor(
     private readonly actions: OrderActions,
+    private readonly incomeActions: IncomeActions,
+    private readonly tableActions: TableActions,
   ) {}
 
   async create(createOrderInput: CreateOrderInput): Promise<Order> {
@@ -34,7 +39,34 @@ export class OrderService {
   }
 
   async update(id: string, updateOrderInput: UpdateOrderInput): Promise<Order> {
+    const currentOrder = await this.actions.findOrderById(id);
+    const wasCompleted = currentOrder.status === OrderStatus.COMPLETED;
+
     const order = await this.actions.updateOrderById(id, updateOrderInput);
+
+    const isNowCompleted = updateOrderInput.status === OrderStatus.COMPLETED;
+    if (!wasCompleted && isNowCompleted) {
+      let tableName = '';
+      try {
+        const tableId = typeof order.table === 'string' ? order.table : (order.table as { _id: string })?._id;
+        if (tableId) {
+          const table = await this.tableActions.findTableById(tableId.toString());
+          tableName = table?.name || '';
+        }
+      } catch { /* ignore */ }
+
+      try {
+        await this.incomeActions.saveNewIncomeToDb({
+          category: IncomeCategory.SALES,
+          amount: order.totalPrice || 0,
+          description: tableName ? `Замовлення - ${tableName}` : 'Замовлення',
+          date: new Date(),
+          source: tableName || undefined,
+          referenceNumber: order._id?.toString(),
+        });
+      } catch { /* ignore */ }
+    }
+
     return order;
   }
 
