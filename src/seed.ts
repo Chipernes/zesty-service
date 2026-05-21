@@ -1208,7 +1208,7 @@ async function seed() {
   const monthsFromStart = (now.getFullYear() - startDate.getFullYear()) * 12
     + (now.getMonth() - startDate.getMonth());
 
-  for (let m = 0; m <= monthsFromStart; m++) {
+  for (let m = 0; m < monthsFromStart; m++) {
     const paymentMonth = new Date(startDate);
     paymentMonth.setMonth(paymentMonth.getMonth() + m);
 
@@ -1240,10 +1240,7 @@ async function seed() {
       const deductions = Math.random() > 0.85 ? randomInt(200, 1000) : 0;
       const totalAmount = baseAmount + bonuses - deductions;
 
-      // All past months are paid, current month depends on date
-      const isCurrentMonth = periodEnd.getMonth() === now.getMonth() && periodEnd.getFullYear() === now.getFullYear();
-      const isPaid = !isCurrentMonth || now.getDate() > 10;
-      const paidAt = isPaid ? new Date(periodEnd.getFullYear(), periodEnd.getMonth() + 1, randomInt(5, 10)) : undefined;
+      const paidAt = new Date(periodEnd.getFullYear(), periodEnd.getMonth() + 1, randomInt(5, 10));
 
       salaryPayments.push({
         _id: new Types.ObjectId(),
@@ -1256,27 +1253,24 @@ async function seed() {
         periodEnd,
         hoursWorked,
         shiftsWorked,
-        status: isPaid ? PaymentStatus.PAID : PaymentStatus.PENDING,
+        status: PaymentStatus.PAID,
         notes: bonuses > 0 ? 'Премія за хорошу роботу' : undefined,
         paidAt,
         created: periodEnd,
-        updated: paidAt || periodEnd,
+        updated: paidAt,
       });
 
-      // Add expense for each paid salary
-      if (isPaid && paidAt) {
-        expenses.push({
-          _id: new Types.ObjectId(),
-          category: ExpenseCategory.SALARIES,
-          amount: totalAmount,
-          description: `Зарплата: ${staff.firstName} ${staff.lastName} за ${periodStart.toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' })}`,
-          date: paidAt,
-          supplier: 'Внутрішній',
-          invoiceNumber: `SAL-${staff._id.toString().slice(-6)}-${periodEnd.getFullYear()}${String(periodEnd.getMonth() + 1).padStart(2, '0')}`,
-          created: paidAt,
-          updated: paidAt,
-        });
-      }
+      expenses.push({
+        _id: new Types.ObjectId(),
+        category: ExpenseCategory.SALARIES,
+        amount: totalAmount,
+        description: `Зарплата: ${staff.firstName} ${staff.lastName} за ${periodStart.toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' })}`,
+        date: paidAt,
+        supplier: 'Внутрішній',
+        invoiceNumber: `SAL-${staff._id.toString().slice(-6)}-${periodEnd.getFullYear()}${String(periodEnd.getMonth() + 1).padStart(2, '0')}`,
+        created: paidAt,
+        updated: paidAt,
+      });
     }
   }
 
