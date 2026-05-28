@@ -89,10 +89,28 @@ export class SemiFinishedProductService {
     );
 
     const producedQuantity = product.outputQuantity * batches;
-    await this.actions.incrementStock(product._id.toString(), producedQuantity);
+    const productionDate = new Date();
 
-    return this.actions.updateSemiFinishedProductById(product._id.toString(), {
-      productionDate: new Date(),
+    let expiryDate: Date | undefined;
+    if (product.shelfLifeHours) {
+      expiryDate = new Date(productionDate.getTime() + product.shelfLifeHours * 60 * 60 * 1000);
+    }
+
+    return this.actions.saveNewSemiFinishedProductToDb({
+      title: product.title,
+      description: product.description,
+      unit: product.unit,
+      stock: producedQuantity,
+      productionDate,
+      expiryDate,
+      storageConditions: product.storageConditions,
+      recipe: product.recipe.map((item) => ({
+        ingredient: item.ingredient.toString(),
+        quantity: item.quantity,
+      })),
+      outputQuantity: product.outputQuantity,
+      shelfLifeHours: product.shelfLifeHours,
+      photo: product.photo,
     });
   }
 

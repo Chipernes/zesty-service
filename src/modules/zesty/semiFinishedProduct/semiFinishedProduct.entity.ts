@@ -67,6 +67,10 @@ export class SemiFinishedProduct extends Document {
     outputQuantity: number;
 
   @Prop({ required: false })
+  @Field(() => Float, { nullable: true })
+    shelfLifeHours: number;
+
+  @Prop({ required: false })
   @Field(() => String, { nullable: true })
     photo: string;
 
