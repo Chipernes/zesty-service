@@ -67,6 +67,16 @@ export class CreateSemiFinishedProductInput {
     outputQuantity?: number;
 
   @IsOptional()
+  @IsNumber()
+  @Field(() => Float, { nullable: true })
+    shelfLifeHours?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Field(() => Float, { nullable: true })
+    costPerUnit?: number;
+
+  @IsOptional()
   @IsString()
   @Field(() => String, { nullable: true })
     photo?: string;
@@ -85,4 +95,9 @@ export class ProduceSemiFinishedProductInput {
   @IsInt()
   @Field(() => Int, { nullable: true })
     batches?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Field(() => Float, { nullable: true })
+    shelfLifeHours?: number;
 }

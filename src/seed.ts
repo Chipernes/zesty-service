@@ -870,8 +870,21 @@ async function seed() {
       return {
         ingredient: ingredient?._id,
         quantity: item.quantity,
+        _ingredientData: ingredient, // temporary for cost calculation
       };
     }).filter((item) => item.ingredient);
+
+    // Calculate costPerUnit based on recipe ingredients
+    const totalRecipeCost = recipe.reduce((sum, item) => {
+      const ingredientCost = item._ingredientData?.costPerUnit || 0;
+      return sum + (item.quantity * ingredientCost);
+    }, 0);
+    const costPerUnit = sfp.outputQuantity > 0
+      ? Math.round((totalRecipeCost / sfp.outputQuantity) * 100) / 100
+      : 0;
+
+    // Clean up temporary data
+    const cleanRecipe = recipe.map(({ _ingredientData, ...rest }) => rest);
 
     // Stock: non-round values, mostly good stock levels
     const stockValue = Math.round(randomFloat(8, 25) * 10) / 10;
@@ -885,8 +898,9 @@ async function seed() {
       productionDate,
       expiryDate,
       storageConditions: sfp.storageConditions,
-      recipe,
+      recipe: cleanRecipe,
       outputQuantity: sfp.outputQuantity,
+      costPerUnit,
       created: new Date(),
       updated: new Date(),
     };

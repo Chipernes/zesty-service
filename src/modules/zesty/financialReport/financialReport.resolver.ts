@@ -1,6 +1,7 @@
 import { UseGuards } from '@nestjs/common';
 import { Resolver, Query, Args, Int, GraphQLISODateTime } from '@nestjs/graphql';
 import { UserRole } from '../../../basics/enums/common.enums';
+import { IpRestricted } from '../../auth/decorators/ip-restricted.decorator';
 import { Roles } from '../../auth/decorators/roles.decorator';
 import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
 import { RolesGuard } from '../../auth/guards/roles/roles.guard';
@@ -15,6 +16,7 @@ import {
 } from './financialReport.types';
 
 @Resolver()
+@IpRestricted()
 export class FinancialReportResolver {
   constructor(private readonly financialReportService: FinancialReportService) {}
 

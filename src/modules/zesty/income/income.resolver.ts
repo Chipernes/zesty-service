@@ -2,6 +2,7 @@ import { UseGuards } from '@nestjs/common';
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
 import { UserRole } from '../../../basics/enums/common.enums';
 import { PaginationInput } from '../../../basics/types/pagination.types';
+import { IpRestricted } from '../../auth/decorators/ip-restricted.decorator';
 import { Roles } from '../../auth/decorators/roles.decorator';
 import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
 import { RolesGuard } from '../../auth/guards/roles/roles.guard';
@@ -11,6 +12,7 @@ import { PaginatedIncomeResponse } from './income.pagination';
 import { IncomeService } from './income.service';
 
 @Resolver(() => Income)
+@IpRestricted()
 export class IncomeResolver {
   constructor(private readonly incomeService: IncomeService) {}
 

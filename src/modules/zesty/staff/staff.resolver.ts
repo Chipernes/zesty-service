@@ -1,11 +1,20 @@
+import { UseGuards } from '@nestjs/common';
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { UserRole } from '../../../basics/enums/common.enums';
 import { PaginationInput } from '../../../basics/types/pagination.types';
+import { IpRestricted } from '../../auth/decorators/ip-restricted.decorator';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
+import { RolesGuard } from '../../auth/guards/roles/roles.guard';
 import { Staff } from './staff.entity';
 import { CreateStaffInput, UpdateStaffInput } from './staff.inputs';
 import { PaginatedStaffResponse } from './staff.pagination';
 import { StaffService } from './staff.service';
 
 @Resolver(() => Staff)
+@UseGuards(GqlJwtGuard, RolesGuard)
+@Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
+@IpRestricted()
 export class StaffResolver {
   constructor(private readonly staffService: StaffService) {}
 
