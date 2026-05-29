@@ -1,9 +1,11 @@
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
 import { GraphQLModule } from '@nestjs/graphql';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from './modules/auth/auth.module';
+import { IpWhitelistGuard } from './modules/auth/guards/ip-whitelist/ip-whitelist.guard';
 import { UploadModule } from './modules/upload/upload.module';
 import { ZestyModule } from './modules/zesty/zesty.module';
 
@@ -33,6 +35,12 @@ import { ZestyModule } from './modules/zesty/zesty.module';
     ZestyModule,
     AuthModule,
     UploadModule,
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: IpWhitelistGuard,
+    },
   ],
 })
 export class AppModule {}

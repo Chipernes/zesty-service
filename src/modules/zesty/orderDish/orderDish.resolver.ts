@@ -1,14 +1,22 @@
+import { UseGuards } from '@nestjs/common';
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
-import { OrderDishStatus, TableSection } from '../../../basics/enums/common.enums';
+import { OrderDishStatus, TableSection, UserRole } from '../../../basics/enums/common.enums';
+import { IpRestricted } from '../../auth/decorators/ip-restricted.decorator';
+import { Roles } from '../../auth/decorators/roles.decorator';
+import { GqlJwtGuard } from '../../auth/guards/gql-jwt-quard/gql-jwt.guard';
+import { RolesGuard } from '../../auth/guards/roles/roles.guard';
 import { OrderDish } from './orderDish.entity';
 import { CreateOrderDishInput, UpdateOrderDishInput } from './orderDish.inputs';
 import { OrderDishService } from './orderDish.service';
 
 @Resolver(() => OrderDish)
+@UseGuards(GqlJwtGuard, RolesGuard)
+@IpRestricted()
 export class OrderDishResolver {
   constructor(private readonly orderDishService: OrderDishService) {}
 
   @Mutation(() => OrderDish)
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION, UserRole.SERVICE)
   createOrderDish(
     @Args('createOrderDishInput') createOrderDishInput: CreateOrderDishInput,
   ): Promise<OrderDish> {
@@ -16,11 +24,13 @@ export class OrderDishResolver {
   }
 
   @Query(() => [OrderDish])
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION, UserRole.SERVICE, UserRole.COOK, UserRole.BAR)
   findAllOrderDishes(): Promise<OrderDish[]> {
     return this.orderDishService.findAll();
   }
 
   @Query(() => [OrderDish])
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION, UserRole.SERVICE, UserRole.COOK, UserRole.BAR)
   findOrderDishesByOrderIds(
     @Args('orderIds', { type: () => [String] }) orderIds: string[],
   ): Promise<OrderDish[]> {
@@ -28,6 +38,7 @@ export class OrderDishResolver {
   }
 
   @Query(() => OrderDish)
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION, UserRole.SERVICE, UserRole.COOK, UserRole.BAR)
   findOneOrderDish(
     @Args('id', { type: () => String }) id: string,
   ): Promise<OrderDish> {
@@ -35,6 +46,7 @@ export class OrderDishResolver {
   }
 
   @Mutation(() => OrderDish)
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION, UserRole.SERVICE)
   updateOrderDish(
     @Args('id', { type: () => String }) id: string,
       @Args('updateOrderDishInput') updateOrderDishInput: UpdateOrderDishInput,
@@ -43,6 +55,7 @@ export class OrderDishResolver {
   }
 
   @Mutation(() => OrderDish)
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION)
   removeOrderDish(
     @Args('id', { type: () => String }) id: string,
   ): Promise<OrderDish> {
@@ -50,6 +63,7 @@ export class OrderDishResolver {
   }
 
   @Query(() => [OrderDish])
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION, UserRole.COOK)
   kitchenOrderDishes(
     @Args('statuses', {
       type: () => [OrderDishStatus],
@@ -64,6 +78,7 @@ export class OrderDishResolver {
   }
 
   @Query(() => [OrderDish])
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION, UserRole.BAR)
   barOrderDishes(
     @Args('statuses', {
       type: () => [OrderDishStatus],
@@ -78,6 +93,7 @@ export class OrderDishResolver {
   }
 
   @Mutation(() => OrderDish)
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION, UserRole.SERVICE, UserRole.COOK, UserRole.BAR)
   updateOrderDishStatus(
     @Args('id', { type: () => String }) id: string,
       @Args('status', { type: () => OrderDishStatus }) status: OrderDishStatus,
@@ -86,6 +102,7 @@ export class OrderDishResolver {
   }
 
   @Mutation(() => [OrderDish])
+  @Roles(UserRole.ADMIN, UserRole.ADMINISTRATION, UserRole.SERVICE, UserRole.COOK, UserRole.BAR)
   bulkUpdateOrderDishesStatus(
     @Args({ name: 'ids', type: () => [String] }) ids: string[],
       @Args('status', { type: () => OrderDishStatus }) status: OrderDishStatus,
