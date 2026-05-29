@@ -90,4 +90,9 @@ export class ProduceSemiFinishedProductInput {
   @IsInt()
   @Field(() => Int, { nullable: true })
     batches?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Field(() => Float, { nullable: true })
+    shelfLifeHours?: number;
 }

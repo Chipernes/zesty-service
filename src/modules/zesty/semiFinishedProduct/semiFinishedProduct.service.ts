@@ -1,4 +1,5 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
+import { IngredientUnit } from '../../../basics/enums/common.enums';
 import { IngredientActions } from '../ingredient/ingredient.actions';
 import { SemiFinishedProductActions } from './semiFinishedProduct.actions';
 import { SemiFinishedProduct } from './semiFinishedProduct.entity';
@@ -7,6 +8,14 @@ import {
   UpdateSemiFinishedProductInput,
   ProduceSemiFinishedProductInput,
 } from './semiFinishedProduct.inputs';
+
+const unitLabelsUk: Record<IngredientUnit, string> = {
+  [IngredientUnit.GRAM]: 'г',
+  [IngredientUnit.KILOGRAM]: 'кг',
+  [IngredientUnit.MILLILITER]: 'мл',
+  [IngredientUnit.LITER]: 'л',
+  [IngredientUnit.PIECE]: 'шт',
+};
 
 @Injectable()
 export class SemiFinishedProductService {
@@ -74,9 +83,10 @@ export class SemiFinishedProductService {
       }
 
       if (ingredient.stock < requiredQuantity) {
+        const unitLabel = unitLabelsUk[ingredient.unit as IngredientUnit] || ingredient.unit;
         throw new BadRequestException(
           `Недостатньо інгредієнту "${ingredient.title}". `
-          + `Наявно: ${ingredient.stock} ${ingredient.unit}, потрібно: ${requiredQuantity} ${ingredient.unit}`,
+          + `Наявно: ${ingredient.stock.toFixed(2)} ${unitLabel}, потрібно: ${requiredQuantity.toFixed(2)} ${unitLabel}`,
         );
       }
     });
@@ -91,9 +101,10 @@ export class SemiFinishedProductService {
     const producedQuantity = product.outputQuantity * batches;
     const productionDate = new Date();
 
+    const effectiveShelfLifeHours = input.shelfLifeHours ?? product.shelfLifeHours;
     let expiryDate: Date | undefined;
-    if (product.shelfLifeHours) {
-      expiryDate = new Date(productionDate.getTime() + product.shelfLifeHours * 60 * 60 * 1000);
+    if (effectiveShelfLifeHours) {
+      expiryDate = new Date(productionDate.getTime() + effectiveShelfLifeHours * 60 * 60 * 1000);
     }
 
     return this.actions.saveNewSemiFinishedProductToDb({
@@ -109,7 +120,7 @@ export class SemiFinishedProductService {
         quantity: item.quantity,
       })),
       outputQuantity: product.outputQuantity,
-      shelfLifeHours: product.shelfLifeHours,
+      shelfLifeHours: effectiveShelfLifeHours,
       photo: product.photo,
     });
   }
