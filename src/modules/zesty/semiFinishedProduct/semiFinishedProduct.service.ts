@@ -24,8 +24,33 @@ export class SemiFinishedProductService {
     private readonly ingredientActions: IngredientActions,
   ) {}
 
+  private async calculateCostPerUnit(
+    recipe: { ingredient: string; quantity: number }[],
+    outputQuantity: number,
+  ): Promise<number> {
+    if (!recipe || recipe.length === 0 || !outputQuantity) {
+      return 0;
+    }
+
+    let totalCost = 0;
+    await Promise.all(
+      recipe.map(async (item) => {
+        const ingredient = await this.ingredientActions.findIngredientById(item.ingredient);
+        if (ingredient?.costPerUnit) {
+          totalCost += item.quantity * ingredient.costPerUnit;
+        }
+      }),
+    );
+
+    return Math.round((totalCost / outputQuantity) * 100) / 100;
+  }
+
   async create(input: CreateSemiFinishedProductInput): Promise<SemiFinishedProduct> {
-    return this.actions.saveNewSemiFinishedProductToDb(input);
+    const costPerUnit = await this.calculateCostPerUnit(
+      input.recipe?.map((r) => ({ ingredient: r.ingredient, quantity: r.quantity })) || [],
+      input.outputQuantity || 1,
+    );
+    return this.actions.saveNewSemiFinishedProductToDb({ ...input, costPerUnit });
   }
 
   async findAll(): Promise<SemiFinishedProduct[]> {
@@ -37,7 +62,18 @@ export class SemiFinishedProductService {
   }
 
   async update(id: string, input: UpdateSemiFinishedProductInput): Promise<SemiFinishedProduct> {
-    return this.actions.updateSemiFinishedProductById(id, input);
+    let costPerUnit: number | undefined;
+
+    if (input.recipe || input.outputQuantity) {
+      const existing = await this.actions.findSemiFinishedProductById(id);
+      const recipe = input.recipe?.map((r) => ({ ingredient: r.ingredient, quantity: r.quantity }))
+        || existing.recipe?.map((r) => ({ ingredient: r.ingredient.toString(), quantity: r.quantity }))
+        || [];
+      const outputQuantity = input.outputQuantity || existing.outputQuantity || 1;
+      costPerUnit = await this.calculateCostPerUnit(recipe, outputQuantity);
+    }
+
+    return this.actions.updateSemiFinishedProductById(id, { ...input, costPerUnit });
   }
 
   async remove(id: string): Promise<SemiFinishedProduct> {
@@ -107,6 +143,11 @@ export class SemiFinishedProductService {
       expiryDate = new Date(productionDate.getTime() + effectiveShelfLifeHours * 60 * 60 * 1000);
     }
 
+    const costPerUnit = await this.calculateCostPerUnit(
+      product.recipe.map((item) => ({ ingredient: item.ingredient.toString(), quantity: item.quantity })),
+      product.outputQuantity || 1,
+    );
+
     return this.actions.saveNewSemiFinishedProductToDb({
       title: product.title,
       description: product.description,
@@ -121,6 +162,7 @@ export class SemiFinishedProductService {
       })),
       outputQuantity: product.outputQuantity,
       shelfLifeHours: effectiveShelfLifeHours,
+      costPerUnit,
       photo: product.photo,
     });
   }

@@ -2,11 +2,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import Groq from 'groq-sdk';
 import { Model, Types } from 'mongoose';
+import { OrderDishStatus } from '../../../basics/enums/common.enums';
 import { Dish } from '../dish/dish.entity';
 import { DishIngredient } from '../dishIngredient/dishIngredient.entity';
 import { Ingredient } from '../ingredient/ingredient.entity';
 import { Menu } from '../menu/menu.entity';
 import { OrderDish } from '../orderDish/orderDish.entity';
+import { SemiFinishedProduct } from '../semiFinishedProduct/semiFinishedProduct.entity';
 import {
   DishProfitability,
   ProfitabilityStats,
@@ -44,13 +46,18 @@ export class AIAnalyticsService {
     const dishIngredients = await this.dishIngredientModel
       .find({ dish: objectId })
       .populate('ingredient')
+      .populate('semiFinishedProduct')
       .exec();
 
     let totalCost = 0;
     dishIngredients.forEach((di) => {
       const ingredient = di.ingredient as unknown as Ingredient;
+      const semiFinishedProduct = di.semiFinishedProduct as unknown as SemiFinishedProduct;
+
       if (ingredient?.costPerUnit) {
         totalCost += di.quantity * ingredient.costPerUnit;
+      } else if (semiFinishedProduct?.costPerUnit) {
+        totalCost += di.quantity * semiFinishedProduct.costPerUnit;
       }
     });
 
@@ -66,6 +73,7 @@ export class AIAnalyticsService {
       {
         $match: {
           dish: objectId,
+          status: OrderDishStatus.SERVED,
           created: { $gte: startDate },
         },
       },
