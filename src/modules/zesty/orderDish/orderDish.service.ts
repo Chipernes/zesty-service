@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
-import { OrderDishStatus, TableSection } from '../../../basics/enums/common.enums';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { OrderDishStatus, OrderStatus, TableSection } from '../../../basics/enums/common.enums';
 import { Dish } from '../dish/dish.entity';
+import { Order } from '../order/order.entity';
+import { OrderService } from '../order/order.service';
 import { StockService } from '../stock/stock.service';
 import { OrderDishActions } from './orderDish.actions';
 import { OrderDish } from './orderDish.entity';
@@ -11,6 +13,8 @@ export class OrderDishService {
   constructor(
     private readonly actions: OrderDishActions,
     private readonly stockService: StockService,
+    @Inject(forwardRef(() => OrderService))
+    private readonly orderService: OrderService,
   ) {}
 
   async create(createOrderDishInput: CreateOrderDishInput): Promise<OrderDish> {
@@ -67,7 +71,6 @@ export class OrderDishService {
   async updateStatus(id: string, status: OrderDishStatus): Promise<OrderDish> {
     const orderDish = await this.actions.findOrderDishById(id);
 
-    // Deduct ingredients when dish becomes ready
     if (status === OrderDishStatus.READY && orderDish.status !== OrderDishStatus.READY) {
       const dish = orderDish.dish as unknown as Dish;
       const dishId = dish?._id?.toString() || (orderDish.dish as unknown as string);
@@ -77,6 +80,15 @@ export class OrderDishService {
     }
 
     const updatedOrderDish = await this.actions.updateOrderDishStatus(id, status);
+
+    if (status === OrderDishStatus.SERVED) {
+      const order = orderDish.order as unknown as Order;
+      const orderId = order?._id?.toString() || (orderDish.order as unknown as string);
+      if (orderId) {
+        await this.checkAndCompleteOrderById(orderId);
+      }
+    }
+
     return updatedOrderDish;
   }
 
@@ -99,6 +111,27 @@ export class OrderDishService {
     }
 
     const updatedOrderDishes = await this.actions.bulkUpdateOrderDishesStatus(ids, status);
+
+    if (status === OrderDishStatus.SERVED) {
+      const orderIds = [...new Set(
+        updatedOrderDishes.map((od) => {
+          const order = od.order as unknown as Order;
+          return order?._id?.toString() || (od.order as unknown as string);
+        }).filter(Boolean),
+      )];
+
+      await Promise.all(orderIds.map((orderId) => this.checkAndCompleteOrderById(orderId)));
+    }
+
     return updatedOrderDishes;
+  }
+
+  private async checkAndCompleteOrderById(orderId: string): Promise<void> {
+    const allOrderDishes = await this.actions.findOrderDishesByOrderIds([orderId]);
+    const allServed = allOrderDishes.every((od) => od.status === OrderDishStatus.SERVED);
+
+    if (allServed && allOrderDishes.length > 0) {
+      await this.orderService.update(orderId, { status: OrderStatus.COMPLETED });
+    }
   }
 }
