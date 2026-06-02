@@ -527,7 +527,7 @@ async function seed() {
   // Аналітика до сьогоднішнього дня
   const now = new Date();
   // Аналітика починається з 1 березня 2026
-  const startDate = new Date('2026-03-01T00:00:00');
+  const startDate = new Date('2026-03-01T00:00:00Z');
 
   // ============ Create Staff ============
   console.log('\n👥 Creating staff...');

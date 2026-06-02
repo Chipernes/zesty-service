@@ -53,6 +53,7 @@ export class AuthService {
       secure: isProduction,
       sameSite: isProduction ? 'none' : 'lax',
       path: '/',
+      maxAge: 60 * 60 * 1000,
     });
 
     return {
